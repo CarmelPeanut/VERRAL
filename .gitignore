@@ -1,0 +1,28 @@
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Private configuration
+.env
+.env.*
+config/settings.json
+config/authorized_targets.json
+config/pending_targets.json
+
+# Private evidence and activity
+logs/
+reports/
+backups/
+captures/
+*.pcap
+*.pcapng
+*.jsonl
+
+# Temporary and recovery files
+*.lock
+*.tmp
+*.bak
+*.tar.gz
+*.zip

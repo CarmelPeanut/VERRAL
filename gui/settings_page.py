@@ -1,0 +1,603 @@
+
+import customtkinter as ctk
+
+from tkinter import messagebox
+
+from config.settings_actions import (
+    restore_editable_defaults,
+    check_ollama_connection
+)
+
+from gui.target_enrollment_panel import TargetEnrollmentPanel
+
+from config.settings_persistence import (
+    persist_configuration
+)
+
+from config.settings_collector import (
+    EDITABLE_FIELDS,
+    collect_settings
+)
+
+from config.settings_manager import (
+    get_default_settings,
+    load_settings_strict as load_settings
+)
+
+
+class SettingsPage(ctk.CTkScrollableFrame):
+
+    def __init__(self, master, state_provider=None):
+
+        super().__init__(master)
+
+        self.state_provider = state_provider
+
+        self.fields = {}
+        self.settings = None
+        self.load_error = None
+
+        self.load_configuration()
+
+        self.build_interface()
+
+        self.update_configuration_status()
+
+    def load_configuration(self):
+        """Load validated persistent settings."""
+
+        try:
+            self.settings = load_settings()
+            self.load_error = None
+
+        except (OSError, ValueError) as error:
+
+            self.settings = get_default_settings()
+            self.load_error = type(error).__name__
+
+    def update_configuration_status(self):
+        """Display the configuration loading result."""
+
+        if self.load_error is not None:
+
+            self.status.configure(
+                text=(
+                    "Configuration loading failed: "
+                    + self.load_error
+                    + ". Displaying defaults for reference only. "
+                    "Saved configuration was not modified."
+                ),
+                text_color="#ef4444"
+            )
+
+        else:
+
+            self.status.configure(
+                text=(
+                    "Configuration loaded successfully. "
+                    "Draft editing enabled. Validate or save configuration."
+                ),
+                text_color="#22c55e"
+            )
+
+    def configuration_field_state(self, readonly=False):
+        """Determine whether draft editing is permitted."""
+
+        if readonly or self.load_error is not None:
+            return "disabled"
+
+        return "normal"
+
+    def collect_configuration(self):
+        """Collect and validate editable GUI values."""
+
+        if self.load_error is not None:
+            raise ValueError(
+                "Configuration loading failed"
+            )
+
+        values = {}
+
+        for section, key in EDITABLE_FIELDS:
+
+            if (section, key) == ("appearance", "theme"):
+
+                values[(section, key)] = (
+                    self.theme_menu.get()
+                )
+
+            else:
+
+                field = self.fields.get(
+                    (section, key)
+                )
+
+                if field is None:
+                    raise ValueError(
+                        f"Missing configuration field: {key}"
+                    )
+
+                values[(section, key)] = field.get()
+
+        return collect_settings(
+            self.settings,
+            values
+        )
+
+    def validate_configuration(self):
+        """Validate the current draft without saving."""
+
+        try:
+
+            self.collect_configuration()
+
+        except ValueError as error:
+
+            self.status.configure(
+                text=f"Validation failed: {error}",
+                text_color="#ef4444"
+            )
+
+            return False
+
+        self.status.configure(
+            text=(
+                "Configuration draft is valid. "
+                "No settings have been saved."
+            ),
+            text_color="#22c55e"
+        )
+
+        return True
+
+    def save_configuration(self):
+        """Validate and persist the current draft."""
+
+        try:
+
+            if not callable(self.state_provider):
+
+                raise RuntimeError(
+                    "Application state unavailable"
+                )
+
+            scanning, chat_busy = self.state_provider()
+
+            candidate = self.collect_configuration()
+
+            result, changed = persist_configuration(
+                self.settings,
+                candidate,
+                scanning=scanning,
+                chat_busy=chat_busy,
+                load_error=self.load_error
+            )
+
+        except (OSError, ValueError, RuntimeError, TypeError) as error:
+
+            self.status.configure(
+                text=f"Save failed: {error}",
+                text_color="#ef4444"
+            )
+
+            return False
+
+        self.settings = result
+
+        if changed:
+
+            message = "Configuration saved successfully."
+
+        else:
+
+            message = "No configuration changes required."
+
+        self.status.configure(
+            text=message,
+            text_color="#22c55e"
+        )
+
+        return True
+
+    def require_idle(self):
+
+        if not callable(self.state_provider):
+            raise RuntimeError("Application state unavailable")
+
+        scanning, chat_busy = self.state_provider()
+
+        if (
+            type(scanning) is not bool
+            or type(chat_busy) is not bool
+        ):
+            raise ValueError("Invalid application state")
+
+        if scanning or chat_busy:
+            raise RuntimeError(
+                "Operation unavailable during active processing"
+            )
+
+    def action_failed(self, action, error):
+
+        self.status.configure(
+            text=f"{action} failed: {type(error).__name__}",
+            text_color="#ef4444"
+        )
+
+        return False
+
+    def reload_configuration(self):
+
+        try:
+            self.require_idle()
+
+            if not messagebox.askyesno(
+                "Reload Settings",
+                "Discard unsaved changes and reload saved settings?"
+            ):
+                return False
+
+            self.require_idle()
+
+        except (OSError, ValueError, RuntimeError, TypeError) as error:
+            return self.action_failed("Reload", error)
+
+        self.load_configuration()
+
+        for child in self.winfo_children():
+            child.destroy()
+
+        self.fields.clear()
+
+        self.build_interface()
+        self.update_configuration_status()
+
+        return self.load_error is None
+
+    def restore_configuration_defaults(self):
+
+        try:
+            self.require_idle()
+
+            if self.load_error is not None:
+                raise RuntimeError("Configuration loading failed")
+
+            if not messagebox.askyesno(
+                "Restore Defaults",
+                "Restore editable settings to defaults as an unsaved draft?"
+            ):
+                return False
+
+            self.require_idle()
+
+            draft = restore_editable_defaults(self.settings)
+
+            for section, key in EDITABLE_FIELDS:
+
+                value = str(draft[section][key])
+
+                if (section, key) == ("appearance", "theme"):
+                    self.theme_menu.set(value)
+
+                else:
+                    field = self.fields[(section, key)]
+                    field.delete(0, "end")
+                    field.insert(0, value)
+
+        except (OSError, ValueError, RuntimeError, TypeError) as error:
+            return self.action_failed("Restore defaults", error)
+
+        self.status.configure(
+            text=(
+                "Editable defaults restored as a draft. "
+                "Save Settings to persist changes."
+            ),
+            text_color="#22c55e"
+        )
+
+        return True
+
+    def test_connection(self):
+
+        try:
+            self.require_idle()
+
+            candidate = self.collect_configuration()
+
+            if not messagebox.askyesno(
+                "Test Connection",
+                "Check the configured Ollama server and model? "
+                "No AI inference will be requested."
+            ):
+                return False
+
+            self.require_idle()
+
+            self.status.configure(
+                text="Checking Ollama connection...",
+                text_color="gray"
+            )
+
+            self.update_idletasks()
+
+            result = check_ollama_connection(
+                candidate,
+                authorized=True
+            )
+
+        except (OSError, ValueError, RuntimeError, TypeError) as error:
+            return self.action_failed("Connection test", error)
+
+        available = result["model_available"]
+
+        self.status.configure(
+            text=(
+                "Ollama reachable. Configured model available."
+                if available else
+                "Ollama reachable. Configured model not installed."
+            ),
+            text_color="#22c55e" if available else "#eab308"
+        )
+
+        return available
+
+    def create_section(self, title):
+
+        section = ctk.CTkFrame(self)
+
+        section.pack(
+            fill="x",
+            padx=10,
+            pady=8
+        )
+
+        ctk.CTkLabel(
+            section,
+            text=title,
+            font=("Arial", 18, "bold")
+        ).pack(
+            anchor="w",
+            padx=15,
+            pady=(15, 10)
+        )
+
+        return section
+
+    def create_field(
+        self,
+        parent,
+        label,
+        section,
+        key,
+        readonly=False
+    ):
+
+        row = ctk.CTkFrame(
+            parent,
+            fg_color="transparent"
+        )
+
+        row.pack(
+            fill="x",
+            padx=15,
+            pady=5
+        )
+
+        ctk.CTkLabel(
+            row,
+            text=label,
+            anchor="w"
+        ).pack(side="left")
+
+        entry = ctk.CTkEntry(
+            row,
+            width=230
+        )
+
+        entry.pack(side="right")
+
+        value = self.settings[section][key]
+
+        entry.insert(0, str(value))
+
+        entry.configure(
+            state=self.configuration_field_state(readonly)
+        )
+
+        self.fields[(section, key)] = entry
+
+        return entry
+
+    def build_interface(self):
+
+        ctk.CTkLabel(
+            self,
+            text="Application configuration",
+            font=("Arial", 15),
+            text_color="gray"
+        ).pack(
+            anchor="w",
+            padx=15,
+            pady=(5, 10)
+        )
+
+        ai = self.create_section(
+            "AI Configuration"
+        )
+
+        self.create_field(
+            ai, "Provider",
+            "ai", "provider", True
+        )
+
+        self.create_field(
+            ai, "Server endpoint",
+            "ai", "endpoint", True
+        )
+
+        self.create_field(
+            ai, "AI model",
+            "ai", "model"
+        )
+
+        timeouts = self.create_section(
+            "Connection Timeouts"
+        )
+
+        for label, key in [
+            ("Connection timeout (s)", "connection_timeout"),
+            ("Read timeout (s)", "read_timeout"),
+            ("Tool selection timeout (s)", "selection_read_timeout")
+        ]:
+
+            self.create_field(
+                timeouts, label, "ai", key
+            )
+
+        generation = self.create_section(
+            "AI Generation Parameters"
+        )
+
+        for label, key in [
+            ("Chat token limit", "chat_token_limit"),
+            ("Assessment token limit", "assessment_token_limit"),
+            ("Tool selection token limit", "tool_selection_token_limit"),
+            ("Chat temperature", "chat_temperature"),
+            ("Assessment temperature", "assessment_temperature"),
+            ("Selection temperature", "selection_temperature")
+        ]:
+
+            self.create_field(
+                generation, label, "ai", key
+            )
+
+        scanner = self.create_section(
+            "Scanner Configuration"
+        )
+
+        self.create_field(
+            scanner, "Scanner timeout (s)",
+            "scanner", "timeout"
+        )
+
+        security = self.create_section(
+            "Security and Authorization"
+        )
+
+        self.create_field(
+            security, "Authorized target",
+            "security", "authorized_target", True
+        )
+
+        ctk.CTkLabel(
+            security,
+            text="Select an individually authorized laboratory target.",
+            text_color="gray"
+        ).pack(
+            anchor="w",
+            padx=15,
+            pady=(5, 15)
+        )
+
+        self.enrollment_panel = TargetEnrollmentPanel(
+            security,
+            state_provider=self.state_provider,
+            load_error=self.load_error
+        )
+
+        self.enrollment_panel.pack(
+            fill="x",
+            padx=15,
+            pady=(5, 15)
+        )
+
+        appearance = self.create_section(
+            "Appearance"
+        )
+
+        self.theme_menu = ctk.CTkOptionMenu(
+            appearance,
+            values=["dark", "light", "system"]
+        )
+
+        self.theme_menu.set(
+            self.settings["appearance"]["theme"]
+        )
+
+        self.theme_menu.configure(
+            state=self.configuration_field_state()
+        )
+
+        self.theme_menu.pack(
+            anchor="w",
+            padx=15,
+            pady=(5, 15)
+        )
+
+        controls = self.create_section(
+            "Configuration Management"
+        )
+
+        self.validate_button = ctk.CTkButton(
+            controls,
+            text="Validate Settings",
+            command=self.validate_configuration,
+            state=self.configuration_field_state()
+        )
+
+        self.validate_button.pack(
+            fill="x",
+            padx=15,
+            pady=5
+        )
+
+        self.save_button = ctk.CTkButton(
+            controls,
+            text="Save Settings",
+            command=self.save_configuration,
+            state=(
+                self.configuration_field_state()
+                if callable(self.state_provider)
+                else "disabled"
+            )
+        )
+
+        self.save_button.pack(
+            fill="x",
+            padx=15,
+            pady=5
+        )
+
+        for label, callback in [
+            ("Reload Settings", self.reload_configuration),
+            ("Restore Defaults", self.restore_configuration_defaults),
+            ("Test Connection", self.test_connection)
+        ]:
+
+            enabled = callable(self.state_provider) and (
+                label == "Reload Settings"
+                or self.load_error is None
+            )
+
+            ctk.CTkButton(
+                controls,
+                text=label,
+                command=callback,
+                state="normal" if enabled else "disabled"
+            ).pack(
+                fill="x",
+                padx=15,
+                pady=5
+            )
+
+        self.status = ctk.CTkLabel(
+            self,
+            text="Configuration management ready.",
+            text_color="gray",
+            wraplength=450
+        )
+
+        self.status.pack(
+            padx=15,
+            pady=15
+        )
