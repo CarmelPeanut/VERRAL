@@ -1,3 +1,271 @@
+# VERRAL — Proposed Development Roadmap
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Intelligence guided by evidence, integrity, and accountability.*
+
+**Creator:** Chris Connell  
+**Current public release:** v1.1.0  
+**Roadmap updated:** December 22, 2026
+
+[Current Release — VERRAL v1.1.0](https://github.com/CarmelPeanut/VERRAL/releases/tag/v1.1.0)
+
+## Development Direction
+
+Following the release of VERRAL v1.1.0, the next phase of development will focus on accessibility, investigative efficiency, expanded cybersecurity intelligence, and progressively supervised AI autonomy.
+
+Rather than immediately expanding the framework's technical capabilities, development will first prioritize helping users understand and effectively operate its existing tools.
+
+Two interim releases are proposed before the introduction of Version 2.0.
+
+## Proposed Release Roadmap
+
+| Version | Development focus | Status |
+| --- | --- | --- |
+| v1.1.0 | Integrated Purple Team Framework | Released |
+| v1.1.1 | Guided Investigation and Education | Planned |
+| v1.2.1 | Environment Flexibility and Workflow Optimization | Planned |
+| v2.0 | Expanded Intelligence and Benchmarking | Planned |
+| v2.1 | Supervised AI Autonomy | Planned |
+
+All proposed features remain subject to implementation, testing, integrity verification, and release approval.
+
+## Version 1.1.1 — Guided Investigation and Education
+
+**Development objective: Understand the tools.**
+
+Version 1.1.1 will focus on making VERRAL's existing cybersecurity capabilities more accessible to users with limited practical cybersecurity experience without obstructing experienced investigators.
+
+### Proposed Features
+
+- Optional Guided Investigation mode.
+- Step-by-step Red Team investigation workflows.
+- Step-by-step Blue Team investigation workflows.
+- Guided Purple Team evidence correlation.
+- Contextual explanations of existing cybersecurity tools.
+- Explanations of the purpose of individual investigative steps.
+- Guidance on interpreting network observations.
+- Guidance on interpreting assessment reports.
+- Context-sensitive AI tutoring.
+- Integrated localhost and controlled laboratory practice.
+- Reduced navigation during guided investigations.
+- Optional educational assistance that experienced users can disable.
+
+The educational component will help users understand:
+
+- What each cybersecurity tool does.
+- Why an investigative operation is performed.
+- How to interpret its results.
+- What constitutes supporting evidence.
+- How different observations relate to one another.
+- The distinction between a potential security concern and a confirmed vulnerability.
+
+### Development Boundaries
+
+Version 1.1.1 is intended to remain a lightweight usability and educational release.
+
+It will utilize existing cybersecurity tools and preserve established authorization mechanisms.
+
+New cybersecurity tool suites and expanded autonomous execution are outside the intended scope of this release.
+
+## Version 1.2.1 — Environment Flexibility and Workflow Optimization
+
+**Development objective: Simplify operation.**
+
+Version 1.2.1 will focus on making VERRAL more adaptable to different authorized assessment environments while improving investigative efficiency.
+
+### Proposed Features
+
+- Adjustable local assessment endpoints.
+- Improved localhost configuration flexibility.
+- Configurable authorized laboratory environments.
+- Saved environment profiles.
+- Improved target and endpoint management.
+- Enhanced Red Team and Blue Team evidence correlation.
+- Improved Purple Team investigative workflows.
+- Reduced navigation between application components.
+- Graphical interface optimization.
+- Improved evidence handoff between investigative tools.
+- Lightweight usability benchmarking.
+
+### Development Objectives
+
+- Reduce unnecessary operational complexity.
+- Improve flexibility across authorized environments.
+- Reduce repetitive configuration tasks.
+- Improve continuity between investigative operations.
+- Evaluate practical usability improvements.
+- Preserve the framework's lightweight architecture.
+
+Environment flexibility will remain subject to explicit authorization and applicable operational boundaries.
+
+## Version 2.0 — Expanded Intelligence and Benchmarking
+
+**Development objective: Expand capabilities.**
+
+Version 2.0 will represent a major expansion of VERRAL's cybersecurity intelligence and evidence-gathering capabilities.
+
+Building upon the accessibility and workflow improvements introduced in the interim releases, Version 2.0 will explore additional intelligence sources and more comprehensive evidence correlation.
+
+### Proposed Features
+
+- Passive Open-Source Intelligence (OSINT) integration.
+- Lightweight web crawler integration.
+- Additional structured intelligence sources.
+- Web-based evidence collection within authorized scope.
+- Expanded cross-tool evidence correlation.
+- Improved AI-assisted intelligence interpretation.
+- Enhanced investigative reporting.
+- Comprehensive performance benchmarking.
+- Local AI model evaluation.
+- Expanded reproducible testing environments.
+
+### Proposed Benchmarking Categories
+
+| Category | Evaluation objective |
+| --- | --- |
+| Graphical interface | Responsiveness, navigation efficiency, and usability |
+| Artificial intelligence | Interpretation accuracy, reliability, and evidence grounding |
+| Red Team | Observation accuracy and assessment efficiency |
+| Blue Team | Network evidence accuracy and processing efficiency |
+| Purple Team | Cross-tool evidence correlation and investigative usefulness |
+| Resource utilization | CPU, memory, and processing requirements |
+| Reporting | Consistency, accuracy, and evidence traceability |
+| Authorization | Reliability of operational boundary enforcement |
+| Human workflow | Investigation time and quality compared with manual evidence review |
+
+Benchmarking will aim to evaluate VERRAL using reproducible test environments, documented methodologies, and measurable criteria.
+
+Where practical, Version 1.1 will serve as a historical comparison baseline.
+
+Additional cybersecurity tool integrations may be considered following the Version 2.0 benchmarking phase.
+
+## Version 2.1 — Supervised AI Autonomy
+
+**Development objective: Increase AI autonomy.**
+
+Version 2.1 will explore the transition from primarily human-directed investigative operations toward increasingly AI-assisted investigative planning and supervised execution.
+
+### Proposed Features
+
+- Parameter-driven security investigations.
+- AI-assisted investigative planning.
+- Context-aware tool selection.
+- Coordinated execution of authorized cybersecurity tools.
+- Persistent investigative memory.
+- Evidence-driven recommendations.
+- Adaptive investigative workflows.
+- Adjustable levels of AI autonomy.
+- Human-supervised operational management.
+- Integrated investigation progress tracking.
+- Expanded auditability of AI-generated decisions.
+- Comparative benchmarking against earlier versions.
+
+### Conceptual Investigative Workflow
+
+```text
+Human Investigator
+        |
+        v
+Investigation Parameters
+        |
+        v
+AI-Assisted Investigation Planning
+        |
+        v
+Authorization and Scope Validation
+        |
+        v
+Supervised Tool Coordination
+        |
+        v
+Evidence Collection
+        |
+        v
+Evidence Correlation and Interpretation
+        |
+        v
+AI-Assisted Recommendations
+        |
+        v
+Human Review and Reporting
+```
+
+The objective is to increase the AI's ability to coordinate investigative activities while maintaining human oversight, operational authorization, evidence integrity, and accountability.
+
+Increased AI autonomy does not imply unrestricted operational authority.
+
+## Development Philosophy
+
+VERRAL's proposed development roadmap follows four progressive objectives:
+
+1. Understand the tools.
+2. Simplify their operation.
+3. Expand their capabilities.
+4. Increase supervised AI autonomy.
+
+Each development phase is intended to establish a reliable foundation for the next.
+
+The framework will continue to prioritize:
+
+- Authorization.
+- Evidence-based reasoning.
+- Accountability.
+- Integrity.
+- Human oversight.
+- Modularity.
+- Operational reliability.
+- Educational accessibility.
+- Privacy-conscious evidence handling.
+- Efficient resource utilization.
+
+The original philosophical question remains central to the project:
+
+**How can an intelligent system exercise judgment while remaining accountable to the principles that govern its actions?**
+
+VERRAL continues to explore this question through the practical development of an AI-assisted cybersecurity framework.
+
+## Development and Release Methodology
+
+Future releases will continue to emphasize:
+
+- Incremental software development.
+- Preservation of established functionality.
+- Regression testing.
+- Explicit development checkpoints.
+- SHA-256 integrity verification.
+- Isolated recovery testing.
+- External backup verification.
+- Release privacy review.
+- Transparent documentation of capabilities and limitations.
+
+New functionality will be evaluated before being represented as an established capability.
+
+Regression testing, usability evaluation, and performance benchmarking will remain distinct forms of verification.
+
+## Roadmap Disclaimer
+
+This roadmap represents proposed development objectives rather than completed functionality or guaranteed release commitments.
+
+Features, implementation details, development priorities, and version schedules may change based on technical feasibility, testing results, security considerations, and community feedback.
+
+VERRAL v1.1.0 remains the current public release.
+
+---
+
+**VERRAL — Created by Chris Connell**
+
+*Understand. Investigate. Correlate. Evolve.*
+
+---
+
+## Published Release History and Historical Documentation
+
+The documentation below preserves VERRAL's previous releases, development milestones, verification results, and original project history.
+
+The proposed roadmap above supplements rather than replaces the existing documentation.
+
+---
 # VERRAL v1.1.0 — Official Release Update
 
 **Verifiable Evidence Review, Reporting and Audit Logs**
