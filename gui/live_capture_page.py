@@ -2,6 +2,7 @@
 
 import json
 import customtkinter as ctk
+from tools.capture_options import load_capture_options
 
 
 class LiveCapturePage(ctk.CTkFrame):
@@ -30,8 +31,32 @@ class LiveCapturePage(ctk.CTkFrame):
 
         ctk.CTkLabel(
             self,
-            text="Authorized scope: 127.0.0.1 | Interface: lo",
+            text="Select an authorized capture endpoint pair.",
         ).pack(anchor="w", padx=20, pady=5)
+
+        endpoints = ctk.CTkFrame(self)
+
+        endpoints.pack(fill="x", padx=20, pady=5)
+
+        self.endpoint_options = {}
+
+        self.endpoint_menu = ctk.CTkOptionMenu(
+            endpoints,
+            values=["Select authorized endpoints"]
+        )
+
+        self.endpoint_menu.pack(
+            side="left", fill="x", expand=True, padx=5, pady=8
+        )
+
+        self.endpoint_refresh = ctk.CTkButton(
+            endpoints,
+            text="Refresh",
+            width=100,
+            command=self.refresh_endpoints
+        )
+
+        self.endpoint_refresh.pack(side="left", padx=5)
 
         controls = ctk.CTkFrame(self)
         controls.pack(fill="x", padx=20, pady=10)
@@ -61,7 +86,7 @@ class LiveCapturePage(ctk.CTkFrame):
         )
 
         ctk.CTkLabel(
-            controls, text="Duration (1–15s)"
+            controls, text="Duration (1–120s)"
         ).grid(row=0, column=2, padx=10, pady=5)
 
         self.duration = ctk.CTkEntry(
@@ -72,6 +97,20 @@ class LiveCapturePage(ctk.CTkFrame):
 
         self.duration.grid(
             row=1, column=2, padx=10, pady=10
+        )
+
+        ctk.CTkLabel(
+            controls, text="Packets (1–2000)"
+        ).grid(row=0, column=3, padx=10, pady=5)
+
+        self.packet_limit = ctk.CTkEntry(
+            controls, width=100
+        )
+
+        self.packet_limit.insert(0, "500")
+
+        self.packet_limit.grid(
+            row=1, column=3, padx=10, pady=10
         )
 
         self.permission = ctk.CTkCheckBox(
@@ -135,6 +174,54 @@ class LiveCapturePage(ctk.CTkFrame):
         )
 
         self.output.configure(state="disabled")
+        self.refresh_endpoints()
+
+
+    def refresh_endpoints(self):
+
+        if self.busy:
+            return False
+
+        previous = self.endpoint_menu.get()
+
+        try:
+            self.endpoint_options = load_capture_options()
+
+        except (OSError, ValueError, RuntimeError) as error:
+
+            self.endpoint_options = {}
+
+            self.status.configure(
+                text=f"Endpoint discovery failed: {error}",
+                text_color="#ef4444"
+            )
+
+        choices = list(self.endpoint_options)
+
+        placeholder = "Select authorized endpoints"
+
+        self.endpoint_menu.configure(
+            values=[placeholder] + choices,
+            state="normal" if choices else "disabled"
+        )
+
+        if previous in self.endpoint_options:
+
+            self.endpoint_menu.set(previous)
+
+        elif "lo | 127.0.0.1" in self.endpoint_options:
+
+            self.endpoint_menu.set("lo | 127.0.0.1")
+
+        else:
+
+            self.endpoint_menu.set(placeholder)
+
+        self.start_button.configure(
+            state="normal" if choices else "disabled"
+        )
+
+        return bool(choices)
 
 
     def submit(self):
@@ -150,11 +237,33 @@ class LiveCapturePage(ctk.CTkFrame):
             port = int(self.port.get())
             duration = int(self.duration.get())
 
+            field = getattr(self, "packet_limit", None)
+
+            limit = int(field.get()) if field is not None else 500
+
+            options = (
+                {"packet_limit": limit}
+                if limit != 500
+                else {}
+            )
+
+            menu = getattr(self, "endpoint_menu", None)
+
+            if menu is not None:
+
+                endpoint = self.endpoint_options.get(menu.get())
+
+                if endpoint is None:
+                    raise ValueError("Select an authorized capture endpoint")
+
+                options["endpoints"] = endpoint
+
             self.launch_callback(
                 port,
                 self.protocol.get(),
                 duration,
                 authorized=True,
+                **options,
             )
 
         except Exception as error:
@@ -192,10 +301,14 @@ class LiveCapturePage(ctk.CTkFrame):
             self.port,
             self.protocol,
             self.duration,
+            getattr(self, "packet_limit", None),
+            getattr(self, "endpoint_menu", None),
+            getattr(self, "endpoint_refresh", None),
             self.permission,
             self.start_button,
         ):
-            widget.configure(state=state)
+            if widget is not None:
+                widget.configure(state=state)
 
         evidence_state = (
             "normal"

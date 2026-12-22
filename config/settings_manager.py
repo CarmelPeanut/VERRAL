@@ -40,7 +40,8 @@ DEFAULT_SETTINGS = {
     },
 
     "appearance": {
-        "theme": "dark"
+        "theme": "dark",
+        "color_scheme": "blue"
     }
 }
 

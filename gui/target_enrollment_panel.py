@@ -3,10 +3,47 @@ import customtkinter as ctk
 from config.authorization_manager import load_registry
 from gui.target_review_panel import TargetReviewPanel
 from gui.target_management_panel import TargetManagementPanel
+from gui.lab_policy_panel import LabPolicyPanel
 from config.pending_enrollment import (
     load_pending,
     enroll_pending
 )
+
+
+def existing_target_guidance(address, active, pending):
+
+    approved = next((
+        entry for entry in active["targets"]
+        if entry["address"] == address
+    ), None)
+
+    waiting = any(
+        entry["address"] == address
+        for entry in pending["targets"]
+    )
+
+    if approved is not None and waiting:
+        return "Refresh targets and review approval recovery."
+
+    if approved is not None:
+        if approved["enabled"]:
+            return (
+                "Target already authorized. "
+                "Use Approved Target Management to select it."
+            )
+
+        return (
+            "Target already approved but disabled. "
+            "Use Enable and Select Target."
+        )
+
+    if waiting:
+        return (
+            "Target already enrolled. "
+            "Use Pending Target Review to approve it."
+        )
+
+    return None
 
 
 class TargetEnrollmentPanel(ctk.CTkFrame):
@@ -70,6 +107,16 @@ class TargetEnrollmentPanel(ctk.CTkFrame):
             wraplength=450,
             text_color="gray"
         ).pack(anchor="w", padx=15, pady=5)
+
+        self.lab_policy_panel = LabPolicyPanel(
+            self,
+            require_idle=self.require_idle,
+            refresh_registry=self.refresh_registry
+        )
+
+        self.lab_policy_panel.pack(
+            fill="x", padx=15, pady=10
+        )
 
         self.name_entry = ctk.CTkEntry(
             self,
@@ -265,14 +312,20 @@ class TargetEnrollmentPanel(ctk.CTkFrame):
 
     def enroll_target(self):
 
+        address = None
+        permitted = False
+
         try:
 
             self.require_idle()
 
+            address = self.address_entry.get()
+            permitted = self.permission_checkbox.get() == 1
+
             entry = enroll_pending(
-                self.address_entry.get(),
+                address,
                 self.name_entry.get(),
-                self.permission_checkbox.get() == 1
+                permitted
             )
 
         except (
@@ -284,9 +337,21 @@ class TargetEnrollmentPanel(ctk.CTkFrame):
 
             self.permission_checkbox.deselect()
 
+            guidance = None
+
+            if permitted and isinstance(error, ValueError):
+                try:
+                    guidance = existing_target_guidance(
+                        address,
+                        load_registry(),
+                        load_pending()
+                    )
+                except (OSError, ValueError, RuntimeError):
+                    pass
+
             self.status.configure(
-                text=f"Enrollment failed: {error}",
-                text_color="#ef4444"
+                text=f"Enrollment failed: {guidance or error}",
+                text_color="#d97706" if guidance else "#ef4444"
             )
 
             return False

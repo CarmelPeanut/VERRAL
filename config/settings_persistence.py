@@ -8,7 +8,10 @@ from config.settings_manager import (
     settings_transaction
 )
 
-from config.settings_collector import EDITABLE_FIELDS
+from config.settings_collector import (
+    EDITABLE_FIELDS,
+    OPTIONAL_EDITABLE_FIELDS
+)
 
 
 def persist_configuration(
@@ -58,7 +61,10 @@ def persist_configuration(
 
         for key in original[section]:
 
-            if (section, key) in EDITABLE_FIELDS:
+            if (
+                (section, key) in EDITABLE_FIELDS
+                or (section, key) in OPTIONAL_EDITABLE_FIELDS
+            ):
                 continue
 
             if candidate[section][key] != original[section][key]:

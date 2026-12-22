@@ -8,6 +8,7 @@ from config.authorization_manager import (
 from config.authorization_review import build_review
 from config.target_activation import set_target_enabled
 from config.target_selection import select_authorized_target
+from config.target_workflow import enable_and_select
 from config.settings_manager import load_settings_strict
 from config.target_validator import (
     DEFAULT_TARGET,
@@ -86,6 +87,7 @@ class TargetManagementPanel(ctk.CTkFrame):
 
         for action, label in (
             ("enable", "Enable Target"),
+            ("enable_select", "Enable and Select Target"),
             ("disable", "Disable Target"),
             ("select", "Select Assessment Target")
         ):
@@ -229,11 +231,21 @@ class TargetManagementPanel(ctk.CTkFrame):
 
                 enable = disable = select = False
 
-        for button, allowed in (
+        buttons = [
             (self.enable_button, enable),
             (self.disable_button, disable),
             (self.select_button, select)
-        ):
+        ]
+
+        combined = getattr(self, "enable_select_button", None)
+
+        if combined is not None:
+            buttons.append((
+                combined,
+                enable and record.address != self.current_target
+            ))
+
+        for button, allowed in buttons:
 
             button.configure(
                 state="normal" if allowed else "disabled"
@@ -263,6 +275,7 @@ class TargetManagementPanel(ctk.CTkFrame):
                 )
 
             warnings = []
+            completed = True
 
             if action in ("enable", "disable"):
 
@@ -276,6 +289,45 @@ class TargetManagementPanel(ctk.CTkFrame):
                 message = (
                     f"Target {action}d: {record.address}"
                 )
+
+            elif action == "enable_select":
+
+                workflow = enable_and_select(
+                    record,
+                    self.current_target,
+                    confirmed=True,
+                    reason=self.reason_entry.get()
+                )
+
+                completed = workflow.ready
+
+                result = (
+                    workflow.selection
+                    if workflow.selection is not None
+                    else workflow.activation
+                )
+
+                if completed:
+                    message = (
+                        "Target enabled and selected: "
+                        f"{record.address}. "
+                        "Reopen Settings to refresh the target field."
+                    )
+                else:
+                    message = (
+                        "Target enabled; review selection status."
+                    )
+
+                    if workflow.error:
+                        warnings.append(workflow.error)
+
+                    if (
+                        workflow.selection is not None
+                        and not workflow.selection.still_authorized
+                    ):
+                        warnings.append(
+                            "Authorization changed. Assessment blocked."
+                        )
 
             elif action == "select":
 
@@ -331,7 +383,7 @@ class TargetManagementPanel(ctk.CTkFrame):
                 "#d97706" if warnings else "#22c55e"
             )
 
-            return True
+            return completed
 
         except (
             OSError,

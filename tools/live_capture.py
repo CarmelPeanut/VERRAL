@@ -11,6 +11,13 @@ from uuid import uuid4
 
 from config.settings_manager import load_settings_strict
 from config.authorization_manager import is_authorized
+from config.lab_policy import load_lab_policy
+from config.lab_route import require_lab_route
+from tools.local_interfaces import discover_local_interfaces
+from tools.capture_endpoints import (
+    CaptureEndpoints,
+    validate_capture_endpoints
+)
 from tools.activity_logger import log_event
 from tools.packet_analyzer import analyze_capture, MAX_FILE_BYTES
 
@@ -20,12 +27,15 @@ CAPTURE_DIR = (
     / ".local/share/ai-pentester/captures"
 )
 
-MAX_DURATION = 15
+MAX_DURATION = 120
 MAX_PACKETS = 500
+MAX_PACKET_LIMIT = 2000
 MAX_CAPTURE_KB = 8192
 
 
-def validate_request(port, protocol, duration):
+def validate_request(
+    port, protocol, duration, *, packet_limit=MAX_PACKETS
+):
 
     if type(port) is not int or not 1 <= port <= 65535:
         raise ValueError("Invalid capture port")
@@ -34,7 +44,13 @@ def validate_request(port, protocol, duration):
         raise ValueError("Invalid capture protocol")
 
     if type(duration) is not int or not 1 <= duration <= MAX_DURATION:
-        raise ValueError("Invalid capture duration")
+        raise ValueError("Capture duration must be 1–120 seconds")
+
+    if (
+        type(packet_limit) is not int
+        or not 1 <= packet_limit <= MAX_PACKET_LIMIT
+    ):
+        raise ValueError("Packet limit must be 1–2000")
 
     return {
         "target": "127.0.0.1",
@@ -42,6 +58,7 @@ def validate_request(port, protocol, duration):
         "port": port,
         "protocol": protocol,
         "duration": duration,
+        "packet_limit": packet_limit,
     }
 
 
@@ -106,19 +123,77 @@ def prepare_capture_directory():
         )
 
 
+def require_endpoint_authorization(endpoints):
+
+    if type(endpoints) is not CaptureEndpoints:
+        raise ValueError("Invalid capture endpoints")
+
+    load_settings_strict()
+
+    result = validate_capture_endpoints(
+        endpoints.interface,
+        endpoints.local_address,
+        endpoints.peer_address,
+        inventory=discover_local_interfaces(),
+        policy=load_lab_policy(),
+        authorization=is_authorized
+    )
+
+    if result.local_address != "127.0.0.1":
+        require_lab_route(result.peer_address)
+
+    return result
+
+
+def build_capture_filter(scope):
+
+    local = scope["target"]
+    peer = scope.get("peer_address", local)
+    protocol = scope["protocol"]
+    port = scope["port"]
+
+    if local == peer:
+
+        return (
+            f"ip and src host {local} "
+            f"and dst host {local} "
+            f"and {protocol} port {port}"
+        )
+
+    return (
+        f"ip and ((src host {local} and dst host {peer}) "
+        f"or (src host {peer} and dst host {local})) "
+        f"and {protocol} port {port}"
+    )
+
+
 def verify_capture_scope(evidence, scope):
 
-    if evidence["packet_count"] > MAX_PACKETS:
+    if (
+        evidence["packet_count"] > scope.get("packet_limit", MAX_PACKETS)
+        or evidence.get("truncated") is True
+    ):
         raise ValueError("Capture packet limit exceeded")
 
     protocol = scope["protocol"]
+
+    local = scope.get("target", "127.0.0.1")
+    peer = scope.get("peer_address", local)
+
+    allowed_pairs = (
+        (local, peer),
+        (peer, local)
+    )
+
     other = "udp" if protocol == "tcp" else "tcp"
 
     for packet in evidence["packets"]:
 
         if (
-            packet["ipv4_source"] != "127.0.0.1"
-            or packet["ipv4_destination"] != "127.0.0.1"
+            (
+                packet["ipv4_source"],
+                packet["ipv4_destination"]
+            ) not in allowed_pairs
             or packet["ipv6_source"] is not None
             or packet["ipv6_destination"] is not None
         ):
@@ -144,6 +219,8 @@ def capture_packets(
     port,
     protocol,
     duration=5,
+    packet_limit=MAX_PACKETS,
+    endpoints=None,
     authorized=False,
 ):
 
@@ -162,10 +239,23 @@ def capture_packets(
         )
 
     scope = validate_request(
-        port, protocol, duration
+        port, protocol, duration,
+        packet_limit=packet_limit
     )
 
-    require_current_authorization()
+    if endpoints is None:
+
+        require_current_authorization()
+
+    else:
+
+        approved = require_endpoint_authorization(endpoints)
+
+        scope.update({
+            "target": approved.local_address,
+            "interface": approved.interface,
+            "peer_address": approved.peer_address
+        })
 
     require_audit(
         "live_capture_authorized",
@@ -192,21 +282,19 @@ def capture_packets(
 
             temporary = Path(directory) / "evidence.pcap"
 
-            capture_filter = (
-                "ip and src host 127.0.0.1 "
-                "and dst host 127.0.0.1 "
-                f"and {protocol} port {port}"
-            )
+            capture_filter = build_capture_filter(scope)
+            if endpoints is not None:
+                require_endpoint_authorization(endpoints)
 
             command = [
                 executable,
                 "-n",
-                "-i", "lo",
+                "-i", scope["interface"],
                 "-p",
                 "-f", capture_filter,
                 "-a", f"duration:{duration}",
                 "-a", f"filesize:{MAX_CAPTURE_KB}",
-                "-c", str(MAX_PACKETS),
+                "-c", str(scope["packet_limit"]),
                 "-s", "0",
                 "-F", "pcap",
                 "-w", str(temporary),
@@ -248,7 +336,10 @@ def capture_packets(
 
             verify_capture_scope(evidence, scope)
 
-            require_current_authorization()
+            if endpoints is None:
+                require_current_authorization()
+            else:
+                require_endpoint_authorization(endpoints)
 
             details = {
                 **scope,

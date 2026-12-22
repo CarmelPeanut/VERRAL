@@ -1,5 +1,13 @@
 
 import customtkinter as ctk
+from copy import deepcopy
+from gui.team_theme import apply_team_theme
+from gui.team_theme import (
+    TEAM_LABELS,
+    team_label,
+    team_value
+)
+from gui.appearance import apply_appearance
 
 from tkinter import messagebox
 
@@ -42,6 +50,78 @@ class SettingsPage(ctk.CTkScrollableFrame):
         self.build_interface()
 
         self.update_configuration_status()
+
+    def select_team_color(self, label):
+
+        if getattr(self, "_team_switching", False):
+            return False
+
+        self._team_switching = True
+
+        previous = self.settings["appearance"].get(
+            "color_scheme", "blue"
+        )
+
+        try:
+            if self.load_error is not None:
+                raise RuntimeError("Configuration unavailable")
+
+            if not callable(self.state_provider):
+                raise RuntimeError("Application state unavailable")
+
+            team = team_value(label)
+
+            scanning, chat_busy = self.state_provider()
+
+            candidate = deepcopy(self.settings)
+            candidate["appearance"]["color_scheme"] = team
+
+            result, changed = persist_configuration(
+                self.settings,
+                candidate,
+                scanning=scanning,
+                chat_busy=chat_busy,
+                load_error=self.load_error
+            )
+
+        except (OSError, ValueError, RuntimeError, TypeError) as error:
+
+            self.color_scheme_menu.set(team_label(previous))
+
+            self.status.configure(
+                text=f"Color scheme not saved: {error}",
+                text_color="#ef4444"
+            )
+
+            return False
+
+        finally:
+            self._team_switching = False
+
+        self.settings = result
+
+        try:
+            apply_team_theme(
+                team,
+                root=self.winfo_toplevel()
+            )
+
+        except (OSError, ValueError, RuntimeError) as error:
+
+            self.status.configure(
+                text=f"Color saved, display update failed: {error}",
+                text_color="#d97706"
+            )
+
+            return False
+
+        self.status.configure(
+            text=f"{label} color scheme saved.",
+            text_color="#22c55e"
+        )
+
+        return True
+
 
     def load_configuration(self):
         """Load validated persistent settings."""
@@ -119,6 +199,13 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
                 values[(section, key)] = field.get()
 
+        menu = getattr(self, "color_scheme_menu", None)
+
+        if menu is not None:
+            values[("appearance", "color_scheme")] = (
+                team_value(menu.get())
+            )
+
         return collect_settings(
             self.settings,
             values
@@ -183,6 +270,12 @@ class SettingsPage(ctk.CTkScrollableFrame):
             return False
 
         self.settings = result
+        root_provider = getattr(self, "winfo_toplevel", None)
+
+        apply_appearance(
+            self.settings,
+            root=root_provider() if callable(root_provider) else None
+        )
 
         if changed:
 
@@ -283,6 +376,13 @@ class SettingsPage(ctk.CTkScrollableFrame):
                     field = self.fields[(section, key)]
                     field.delete(0, "end")
                     field.insert(0, value)
+
+            menu = getattr(self, "color_scheme_menu", None)
+            if menu is not None:
+                menu.set(team_label(
+                    self.settings["appearance"].get("color_scheme", "blue")
+                ))
+                menu.configure(state=self.configuration_field_state())
 
         except (OSError, ValueError, RuntimeError, TypeError) as error:
             return self.action_failed("Restore defaults", error)
@@ -421,6 +521,57 @@ class SettingsPage(ctk.CTkScrollableFrame):
             pady=(5, 10)
         )
 
+        appearance = self.create_section(
+            "Appearance"
+        )
+
+        self.theme_menu = ctk.CTkOptionMenu(
+            appearance,
+            values=["dark", "light", "system"]
+        )
+
+        self.theme_menu.set(
+            self.settings["appearance"]["theme"]
+        )
+
+        self.theme_menu.configure(
+            state=self.configuration_field_state()
+        )
+
+        self.theme_menu.pack(
+            anchor="w",
+            padx=15,
+            pady=(5, 15)
+        )
+
+        ctk.CTkLabel(
+            appearance,
+            text="Workstation Color Scheme"
+        ).pack(anchor="w", padx=15, pady=5)
+
+        self.color_scheme_menu = ctk.CTkOptionMenu(
+            appearance,
+            values=list(TEAM_LABELS.values()),
+            command=self.select_team_color
+        )
+
+        self.color_scheme_menu.set(
+            team_label(
+                self.settings["appearance"].get(
+                    "color_scheme", "blue"
+                )
+            )
+        )
+
+        self.color_scheme_menu.configure(
+            state=self.configuration_field_state()
+        )
+
+        self.color_scheme_menu.pack(
+            anchor="w", padx=15, pady=(5, 15)
+        )
+
+
         ai = self.create_section(
             "AI Configuration"
         )
@@ -507,29 +658,6 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
         self.enrollment_panel.pack(
             fill="x",
-            padx=15,
-            pady=(5, 15)
-        )
-
-        appearance = self.create_section(
-            "Appearance"
-        )
-
-        self.theme_menu = ctk.CTkOptionMenu(
-            appearance,
-            values=["dark", "light", "system"]
-        )
-
-        self.theme_menu.set(
-            self.settings["appearance"]["theme"]
-        )
-
-        self.theme_menu.configure(
-            state=self.configuration_field_state()
-        )
-
-        self.theme_menu.pack(
-            anchor="w",
             padx=15,
             pady=(5, 15)
         )

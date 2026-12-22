@@ -29,6 +29,13 @@ def validate_settings(settings):
         if not isinstance(settings[section], dict):
             errors.append(f"{section} must be a dictionary")
 
+        elif section == "appearance":
+            if set(settings[section]) not in (
+                {"theme"},
+                {"theme", "color_scheme"}
+            ):
+                errors.append("Invalid fields in appearance")
+
         elif set(settings[section]) != set(defaults[section]):
             errors.append(f"Invalid fields in {section}")
 
@@ -126,6 +133,11 @@ def validate_settings(settings):
 
     if appearance["theme"] not in ("dark", "light", "system"):
         errors.append("Invalid appearance theme")
+
+    if appearance.get("color_scheme", "blue") not in (
+        "red", "blue", "purple"
+    ):
+        errors.append("Invalid team color scheme")
 
     if not validate_scope(
         security["authorized_target"]

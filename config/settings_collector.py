@@ -20,6 +20,11 @@ EDITABLE_FIELDS = {
 }
 
 
+OPTIONAL_EDITABLE_FIELDS = {
+    ("appearance", "color_scheme"): str
+}
+
+
 def collect_settings(original, values):
     """Build a validated configuration draft."""
 
@@ -28,14 +33,26 @@ def collect_settings(original, values):
     if not isinstance(values, dict):
         raise ValueError("Invalid draft values")
 
-    if set(values) != set(EDITABLE_FIELDS):
+    supplied = set(values)
+    required = set(EDITABLE_FIELDS)
+    allowed = required | set(OPTIONAL_EDITABLE_FIELDS)
+
+    if not required <= supplied <= allowed:
         raise ValueError(
             "Missing or unexpected editable fields"
         )
 
     candidate = deepcopy(original)
 
-    for field, converter in EDITABLE_FIELDS.items():
+    editable = {
+        **EDITABLE_FIELDS,
+        **OPTIONAL_EDITABLE_FIELDS
+    }
+
+    for field, converter in editable.items():
+
+        if field not in values:
+            continue
 
         section, key = field
 

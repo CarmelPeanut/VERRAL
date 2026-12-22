@@ -257,3 +257,38 @@ Third-party tools, libraries, and AI models remain
 subject to their respective licenses.
 
 See THIRD_PARTY_NOTICES.md for dependency information.
+
+
+---
+
+## Release 1.1.0
+
+### Less navigation. More investigation.
+
+VERRAL 1.1 introduces a more connected and flexible
+Purple Team investigation environment.
+
+### What's new
+
+- Red Team, Blue Team and Purple Team color schemes.
+- Instant team color switching.
+- Light, dark and system appearance choices.
+- Improved target enrollment and authorization workflows.
+- In-workspace authorization controls.
+- Configurable lab network policies.
+- Expanded live capture duration and packet limits.
+- Authorized capture endpoint selection.
+- Integrated Blue Team evidence correlation workspace.
+- Automatic packet evidence handoff between workspaces.
+- Continued evidence integrity and audit protections.
+
+### Quality assurance
+
+The pre-release regression suite passed 1,598 checks,
+including application, activity reader and statistics tests.
+Offline analysis, Purple Team correlation and synthetic
+localhost live capture workflows were also verified.
+
+License: GNU General Public License v3.0.
+
+Created by Chris Connell.

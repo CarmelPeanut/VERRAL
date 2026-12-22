@@ -29,10 +29,15 @@ from gui.traffic_analysis_page import TrafficAnalysisPage
 from gui.traffic_worker import execute_traffic
 from gui.purple_worker import execute_purple
 from gui.live_capture_page import LiveCapturePage
+from gui.quick_authorization_panel import QuickAuthorizationPanel
 from gui.live_capture_worker import execute_live_capture
 from tools.live_capture import validate_request
 from tools.capture_access import validate_capture_file, open_raw_capture
 from gui.purple_analysis_page import PurpleAnalysisPage
+from gui.evidence_handoff import (
+    apply_capture, remember_capture,
+    transfer_selected_capture
+)
 from tools.purple_report_view import render_purple_markdown
 from tools.traffic_report_view import render_traffic_markdown
 from config.assessment_context import create_assessment_context
@@ -45,6 +50,8 @@ from gui.operation_guard import (
     block_during_operation,
     protected_flags
 )
+
+from gui.appearance import apply_saved_appearance
 
 ctk.set_appearance_mode("dark")
 ctk.set_default_color_theme("blue")
@@ -259,12 +266,45 @@ class PentesterGUI(ctk.CTk):
             self.inspect_live_capture,
         )
 
+        self.capture_authorization = QuickAuthorizationPanel(
+            live,
+            state_provider=lambda: protected_flags(self),
+            on_complete=self.live_capture_page.refresh_endpoints
+        )
+
+        self.capture_authorization.pack(
+            fill="x", padx=15, pady=5
+        )
+
         self.live_capture_page.pack(
             fill="both", expand=True
         )
 
         self.refresh_traffic()
         self.refresh_live_capture()
+
+        correlation = self.traffic_tabs.add("Evidence Correlation")
+
+        self.purple_page = PurpleAnalysisPage(
+            correlation, self.launch_purple
+        )
+
+        self.purple_page.pack(fill="both", expand=True)
+
+        apply_capture(
+            self.purple_page,
+            getattr(self, "_investigation_capture", None)
+        )
+
+        ctk.CTkButton(
+            self.traffic_page.controls,
+            text="Use in Correlation",
+            command=lambda: transfer_selected_capture(
+                self, busy=any(protected_flags(self))
+            )
+        ).pack(side="left", padx=(12, 0))
+
+        self.refresh_purple()
 
 
     def launch_traffic(self, filename, *, authorized=False):
@@ -285,6 +325,8 @@ class PentesterGUI(ctk.CTk):
 
         self._traffic_result = None
         self._traffic_error = None
+
+        remember_capture(self, filename)
 
 
     def _apply_traffic_event(self, event, value):
@@ -372,6 +414,11 @@ class PentesterGUI(ctk.CTk):
 
         self.refresh_purple()
 
+        apply_capture(
+            self.purple_page,
+            getattr(self, "_investigation_capture", None)
+        )
+
 
     def launch_purple(self, report_filename, capture_filename, *, authorized=False):
 
@@ -430,10 +477,12 @@ class PentesterGUI(ctk.CTk):
 
     def refresh_purple(self):
 
-        if self.current_page != "Purple Team":
+        if self.current_page not in ("Purple Team", "Blue Team"):
             return
 
-        page = self.purple_page
+        page = getattr(self, "purple_page", None)
+        if page is None:
+            return
 
         if any(protected_flags(self)):
             page.set_busy(True)
@@ -462,30 +511,13 @@ class PentesterGUI(ctk.CTk):
             )
 
 
-    def launch_live_capture(
-        self, port, protocol, duration, *, authorized=False
-    ):
-
+    def launch_live_capture(self, port, protocol, duration, *, authorized=False, packet_limit=500, endpoints=None):
         if authorized is not True:
-            raise PermissionError("Capture approval required")
-
+            raise PermissionError('Capture approval required')
         if any(protected_flags(self)):
-            raise RuntimeError("Application is busy")
-
-        validate_request(port, protocol, duration)
-
-        self.launch_worker(
-            Operation.LIVE_CAPTURE,
-            target=execute_live_capture,
-            args=(
-                self.events,
-                port,
-                protocol,
-                duration,
-                True,
-            ),
-        )
-
+            raise RuntimeError('Application is busy')
+        validate_request(port, protocol, duration, **{'packet_limit': packet_limit} if packet_limit != 500 else {})
+        self.launch_worker(Operation.LIVE_CAPTURE, target=execute_live_capture, args=(self.events, port, protocol, duration, True) + ((packet_limit, endpoints) if endpoints is not None else (packet_limit,) if packet_limit != 500 else ()))
         self._live_result = None
         self._live_error = None
 
@@ -562,6 +594,8 @@ class PentesterGUI(ctk.CTk):
 
         self.traffic_tabs.set("Offline Analysis")
 
+        remember_capture(self, str(path))
+
 
     def inspect_live_capture(self, result):
 
@@ -624,11 +658,21 @@ class PentesterGUI(ctk.CTk):
 
     def show_scanner(self):
 
-        ctk.CTkLabel(
+        self.assessment_target_label = ctk.CTkLabel(self.content, text=f'Assessment target: {configured_target_label()}', font=('Arial', 16))
+        self.assessment_target_label.pack(anchor="w", padx=25)
+
+        self.scanner_authorization = QuickAuthorizationPanel(
             self.content,
-            text=f"Assessment target: {configured_target_label()}",
-            font=("Arial", 16)
-        ).pack(anchor="w", padx=25)
+            state_provider=lambda: protected_flags(self),
+            on_complete=lambda: self.assessment_target_label.configure(
+                text=f"Assessment target: {configured_target_label()}"
+            ),
+            select_target=True
+        )
+
+        self.scanner_authorization.pack(
+            fill="x", padx=25, pady=10
+        )
 
         self.status_label = ctk.CTkLabel(
             self.content,
@@ -2204,6 +2248,7 @@ class PentesterGUI(ctk.CTk):
 
 
 if __name__ == "__main__":
+    apply_saved_appearance()
     app = PentesterGUI()
     log_event("application_started", "gui")
     try:

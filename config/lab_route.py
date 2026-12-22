@@ -6,14 +6,26 @@ import subprocess
 from ipaddress import IPv4Address
 
 from config.lab_scope import LAB_NETWORK, validate_lab_scope
+from config.lab_policy import DEFAULT_POLICY, load_lab_policy
 
 
-LAB_INTERFACE = "enp0s8"
+LAB_INTERFACE = DEFAULT_POLICY.interface
 
 
 def require_lab_route(target):
 
-    valid, reason = validate_lab_scope(target)
+    try:
+        policy = (
+            DEFAULT_POLICY
+            if target == "127.0.0.1"
+            else load_lab_policy()
+        )
+    except (OSError, ValueError) as error:
+        raise PermissionError(
+            "Laboratory policy unavailable"
+        ) from error
+
+    valid, reason = validate_lab_scope(target, policy=policy)
 
     if not valid:
         raise PermissionError(reason)
@@ -55,9 +67,9 @@ def require_lab_route(target):
             return
 
         if (
-            route.get("dev") != LAB_INTERFACE
+            route.get("dev") != policy.interface
             or route.get("gateway") is not None
-            or IPv4Address(source) not in LAB_NETWORK
+            or IPv4Address(source) not in policy.network
         ):
             raise ValueError("Unexpected laboratory route")
 

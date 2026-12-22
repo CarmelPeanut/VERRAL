@@ -6,7 +6,8 @@ from tools.live_capture import capture_packets
 
 
 def execute_live_capture(
-    sink, port, protocol, duration, authorized
+    sink, port, protocol, duration, authorized,
+    packet_limit=500, endpoints=None
 ):
 
     result = capture_packets(
@@ -14,6 +15,16 @@ def execute_live_capture(
         protocol=protocol,
         duration=duration,
         authorized=authorized,
+        **(
+            {"endpoints": endpoints}
+            if endpoints is not None
+            else {}
+        ),
+        **(
+            {"packet_limit": packet_limit}
+            if packet_limit != 500
+            else {}
+        ),
     )
 
     if not sink.put((

@@ -26,3 +26,19 @@ captures/
 *.bak
 *.tar.gz
 *.zip
+
+# Private VERRAL runtime data
+config/*.json
+captures/
+reports/
+logs/
+backups/
+*.pcap
+*.pcapng
+*.lock
+*.tmp
+*.tar.gz
+.env
+.env.*
+.venv/
+__pycache__/

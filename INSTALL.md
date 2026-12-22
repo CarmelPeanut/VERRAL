@@ -1,4 +1,4 @@
-# Installing VERRAL 1.0.0
+# Installing VERRAL 1.1.0
 
 ## Requirements
 
