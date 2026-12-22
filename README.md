@@ -1,3 +1,446 @@
+# VERRAL — Revised Strategic Development Roadmap
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Intelligence guided by evidence, integrity, and accountability.*
+
+**Creator:** Chris Connell  
+**Current public release:** v1.1.0  
+**Roadmap revised:** December 22, 2026
+
+[Current Public Release — VERRAL v1.1.0](https://github.com/CarmelPeanut/VERRAL/releases/tag/v1.1.0)
+
+## Strategic Development Update
+
+VERRAL is evolving toward a comprehensive, locally hosted, AI-assisted cybersecurity investigation framework.
+
+Following further evaluation of the project's long-term objectives, the development roadmap has been expanded to support balanced capability development across Red Team, Blue Team, Purple Team, artificial intelligence, investigative intelligence, application infrastructure, and user experience.
+
+The previous emphasis on minimizing software size has been replaced by a broader commitment to investigative capability, resource efficiency, modularity, and scalability.
+
+**Functionality should not be sacrificed solely to minimize software size.**
+
+VERRAL will instead develop complementary capabilities while measuring and optimizing their resource requirements.
+
+Additional development versions have been introduced to distribute implementation workloads, establish reliable foundations, and allow individual capabilities to mature before increasingly autonomous AI coordination is introduced.
+
+## Revised Release Roadmap
+
+| Version | Development focus | Primary objective | Status |
+| --- | --- | --- | --- |
+| v1.1.0 | Integrated Purple Team Framework | Establish | Released |
+| v1.1.1 | Guided Investigation and Education | Understand | Planned |
+| v1.2.1 | Environment Flexibility and Workflow Optimization | Simplify | Planned |
+| v2.0 | Expanded Intelligence | Discover | Planned |
+| v2.1 | Defensive Intelligence and Detection | Detect | Planned |
+| v2.2 | Advanced Purple Team Correlation | Connect | Planned |
+| v2.3 | Performance Benchmarking and Optimization | Evaluate | Planned |
+| v3.0 | Supervised AI Autonomy | Coordinate | Planned |
+
+This revised roadmap supersedes previous proposed version assignments while preserving their underlying development objectives.
+
+## v1.1.1 — Guided Investigation and Education
+
+**Development objective: Understand the tools.**
+
+This release will focus on making VERRAL's existing cybersecurity capabilities accessible to users with varying levels of practical investigative experience.
+
+### Proposed capabilities
+
+- Optional Guided Investigation mode.
+- Step-by-step Red Team investigations.
+- Step-by-step Blue Team investigations.
+- Guided Purple Team evidence correlation.
+- Contextual AI tutoring.
+- Practical cybersecurity tool education.
+- Explanations of investigative procedures.
+- Network observation interpretation.
+- Assessment report interpretation.
+- Integrated localhost and laboratory exercises.
+- Context-sensitive investigative assistance.
+- Optional educational features that experienced investigators can disable.
+
+This release will prioritize accessibility and practical understanding without introducing unnecessary changes to established execution mechanisms.
+
+## v1.2.1 — Environment Flexibility and Workflow Optimization
+
+**Development objective: Simplify operation.**
+
+This release will improve VERRAL's adaptability across authorized assessment environments while reducing operational complexity.
+
+### Proposed capabilities
+
+- Configurable local assessment endpoints.
+- Improved localhost configuration flexibility.
+- Configurable authorized laboratory environments.
+- Saved environment profiles.
+- Improved target and endpoint management.
+- Enhanced evidence handoff.
+- Improved Red, Blue, and Purple Team workflows.
+- Reduced unnecessary navigation.
+- Graphical interface optimization.
+- Preliminary usability benchmarking.
+
+The objective is to improve investigative continuity while preserving authorization, accountability, and operational reliability.
+
+## v2.0 — Expanded Intelligence
+
+**Development objective: Discover.**
+
+Version 2.0 will expand VERRAL's intelligence-gathering capabilities, particularly within Red Team and Purple Team investigations.
+
+### Proposed capabilities
+
+- CVE vulnerability intelligence integration.
+- National Vulnerability Database intelligence lookup.
+- Passive Open-Source Intelligence (OSINT).
+- Modular intelligence collection.
+- Web crawler integration.
+- Authorized web application resource discovery.
+- Web-based evidence collection.
+- Structured intelligence records.
+- AI-assisted intelligence interpretation.
+- Correlation of intelligence with existing network observations.
+- Evidence source attribution.
+- Intelligence-enriched investigative reporting.
+
+### Web Crawler Integration
+
+The proposed web crawler will extend VERRAL's investigative capabilities from network-level observations into application-level resource discovery.
+
+The crawler will operate as a modular investigative component rather than an independent, unrestricted collection system.
+
+Proposed controls include:
+
+- Authorized target boundaries.
+- Configurable crawl depth.
+- Request rate management.
+- Resource consumption monitoring.
+- Structured evidence collection.
+- Integration with Purple Team evidence correlation.
+
+Web crawling will remain distinct from passive OSINT because it generates requests to target resources.
+
+### Vulnerability Intelligence
+
+Vulnerability intelligence will enrich existing network service observations with potentially relevant known vulnerability information.
+
+Potential vulnerability matches will not automatically be classified as confirmed vulnerabilities.
+
+Evidence, applicability, software configuration, and human review will remain important components of investigative conclusions.
+
+## v2.1 — Defensive Intelligence and Detection
+
+**Development objective: Detect.**
+
+Version 2.1 will expand VERRAL's Blue Team capabilities through defensive intelligence, network intrusion detection, and additional evidence sources.
+
+### Proposed capabilities
+
+- Network intrusion detection integration.
+- Evaluation of Suricata as a potential detection engine.
+- Network log analysis.
+- System log analysis.
+- Enhanced protocol analysis.
+- Suspicious activity identification.
+- Structured security event ingestion.
+- Defensive alert interpretation.
+- Network evidence enrichment.
+- Correlation of detection events with TShark observations.
+- AI-assisted defensive investigation.
+- Enhanced defensive reporting.
+
+Suricata remains a candidate technology pending evaluation of compatibility, operational requirements, and resource consumption.
+
+The objective is to develop stronger defensive investigative capabilities that complement VERRAL's active reconnaissance and intelligence-gathering functions.
+
+## v2.2 — Advanced Purple Team Evidence Correlation
+
+**Development objective: Connect.**
+
+Version 2.2 will focus on integrating evidence collected across VERRAL's expanding investigative capabilities.
+
+Rather than presenting independent tool outputs, VERRAL will aim to establish a unified investigative context.
+
+### Proposed capabilities
+
+- Advanced cross-tool evidence correlation.
+- Standardized evidence formats.
+- Unified investigative timelines.
+- Relationships between security observations.
+- Correlation of reconnaissance and defensive events.
+- Vulnerability intelligence correlation.
+- OSINT evidence correlation.
+- Web application evidence correlation.
+- Network traffic and log correlation.
+- Evidence confidence assessment.
+- Evidence source traceability.
+- Persistent investigation context.
+- Consolidated investigative reporting.
+- AI-assisted synthesis of complementary evidence.
+
+Purple Team correlation will serve as a central architectural component connecting VERRAL's investigative tools.
+
+## v2.3 — Performance Benchmarking and Optimization
+
+**Development objective: Evaluate.**
+
+Version 2.3 will establish a comprehensive benchmarking and optimization program following the expansion of VERRAL's investigative capabilities.
+
+Benchmarking will evaluate individual components and their effectiveness when operating together.
+
+### Proposed benchmarking categories
+
+| Category | Evaluation objective |
+| --- | --- |
+| Graphical interface | Responsiveness, usability, and navigation efficiency |
+| Artificial intelligence | Accuracy, reliability, evidence grounding, and interpretation quality |
+| Red Team | Reconnaissance accuracy and investigative effectiveness |
+| Blue Team | Detection accuracy and defensive investigative effectiveness |
+| Purple Team | Evidence correlation accuracy and investigative usefulness |
+| Vulnerability intelligence | Relevance and accuracy of potential vulnerability matches |
+| OSINT | Intelligence relevance and source traceability |
+| Web crawler | Resource discovery accuracy, efficiency, and resource consumption |
+| Intrusion detection | Detection effectiveness and false-positive rates |
+| Log analysis | Event identification and interpretation accuracy |
+| Resource utilization | CPU, memory, storage, and processing requirements |
+| Reporting | Consistency, accuracy, completeness, and traceability |
+| Authorization | Operational boundary enforcement |
+| Human workflow | Investigation efficiency and practical usability |
+| Comparative evaluation | Performance relative to earlier versions and comparable tools where appropriate |
+
+### Optimization objectives
+
+- Identify actual resource limitations.
+- Reduce unnecessary processing overhead.
+- Improve memory utilization.
+- Optimize background operations.
+- Improve evidence processing efficiency.
+- Evaluate concurrent investigative workloads.
+- Preserve established functionality.
+- Improve scalability across different hardware configurations.
+
+Benchmarking will utilize reproducible test environments, documented methodologies, and measurable evaluation criteria.
+
+Regression testing and performance benchmarking will remain distinct forms of verification.
+
+## v3.0 — Supervised AI Autonomy
+
+**Development objective: Coordinate.**
+
+Version 3.0 will explore increasingly intelligent investigative planning and supervised operational coordination.
+
+This release will build upon the expanded intelligence, defensive detection, evidence correlation, and benchmarking foundations established in the Version 2 series.
+
+### Proposed capabilities
+
+- Parameter-driven cybersecurity investigations.
+- AI-assisted investigative planning.
+- Context-aware tool selection.
+- Coordinated execution of authorized tools.
+- Persistent investigative memory.
+- Adaptive investigative workflows.
+- Evidence-driven recommendations.
+- Adjustable levels of AI autonomy.
+- Investigation progress tracking.
+- Human-supervised operational management.
+- Expanded auditability of AI-generated decisions.
+- Unified investigative reporting.
+- Comparative autonomy benchmarking.
+
+### Conceptual investigative workflow
+
+```text
+Human Investigator
+        |
+        v
+Investigation Parameters
+        |
+        v
+AI-Assisted Investigation Planning
+        |
+        v
+Authorization and Scope Validation
+        |
+        v
+Supervised Tool Coordination
+        |
+        v
+Intelligence and Evidence Collection
+        |
+        v
+Cross-Tool Evidence Correlation
+        |
+        v
+AI-Assisted Interpretation
+        |
+        v
+Evidence-Based Recommendations
+        |
+        v
+Human Review and Reporting
+```
+
+Increased AI autonomy will not imply unrestricted operational authority.
+
+Human oversight, authorization, evidence integrity, and accountability will remain foundational requirements.
+
+## Proposed Expanded Architecture
+
+```text
+                         VERRAL
+                            |
+               Investigation Management
+                            |
+              Authorization and Oversight
+                            |
+          +-----------------+-----------------+
+          |                                   |
+       RED TEAM                           BLUE TEAM
+          |                                   |
+        Nmap                                TShark
+   CVE Intelligence                   Intrusion Detection
+     Passive OSINT                      Log Analysis
+     Web Crawler                       Protocol Analysis
+          |                                   |
+          +-----------------+-----------------+
+                            |
+                       PURPLE TEAM
+                            |
+                Advanced Evidence Correlation
+                            |
+                Unified Investigation Context
+                            |
+                  Local AI Interpretation
+                            |
+              Findings, Reports and Audit Logs
+```
+
+This architecture represents proposed future development rather than currently implemented functionality.
+
+## Balanced Capability Development
+
+VERRAL's development strategy recognizes that a comprehensive investigation framework requires complementary capabilities.
+
+| Development component | Strategic objective |
+| --- | --- |
+| Red Team | Expanded reconnaissance and authorized offensive assessment |
+| Blue Team | Expanded detection and defensive investigation |
+| Purple Team | Advanced evidence correlation and investigative synthesis |
+| Artificial intelligence | Improved interpretation, reasoning, and coordination |
+| Intelligence gathering | Broader contextual evidence collection |
+| Graphical interface | Accessibility and investigative efficiency |
+| Infrastructure | Reliability, integrity, and scalability |
+| Performance | Efficient utilization of available computing resources |
+
+The framework will prioritize balanced growth rather than disproportionately expanding one operational component at the expense of another.
+
+## Resource Efficiency and Scalability
+
+VERRAL will no longer treat minimal software size as a primary development constraint.
+
+Instead, development will emphasize:
+
+- Modular architecture.
+- On-demand investigative components.
+- Configurable resource utilization.
+- Efficient memory management.
+- Managed background operations.
+- Scalable evidence processing.
+- Optional resource-intensive dependencies where appropriate.
+- Measurable performance optimization.
+- Preservation of complementary investigative capabilities.
+
+The existing development laptop will serve as an initial performance and resource utilization baseline.
+
+### Current Development Hardware
+
+| Component | Configuration |
+| --- | --- |
+| Processor | Intel Core i5-10210U |
+| Physical memory | 16 GB |
+| Virtual machine memory | 4 GB |
+| Graphics | Intel integrated graphics |
+| Host operating system | Windows |
+| Guest operating system | Parrot OS |
+| Local AI hosting | Ollama on Windows host |
+
+This configuration represents the existing development environment, not a permanent hardware limitation or a guaranteed minimum system requirement for future versions.
+
+Resource requirements will be evaluated throughout development.
+
+## Continuous Development Verification
+
+Every future release will continue to emphasize:
+
+- Incremental implementation.
+- Regression testing.
+- Functional verification.
+- Graphical interface testing.
+- Authorization and operational boundary testing.
+- CPU and memory observations.
+- Application-state protection.
+- SHA-256 integrity verification.
+- Isolated recovery testing.
+- External backup verification.
+- Release privacy review.
+- Transparent GitHub release documentation.
+
+Comprehensive benchmarking will consolidate and extend these evaluations during Version 2.3.
+
+Additional interim releases may be introduced whenever necessary to distribute development workloads, reduce implementation complexity, or establish more reliable development foundations.
+
+## Revised Development Philosophy
+
+VERRAL's development progression is guided by seven complementary objectives:
+
+1. Understand.
+2. Simplify.
+3. Discover.
+4. Detect.
+5. Connect.
+6. Evaluate.
+7. Coordinate.
+
+Each phase establishes a foundation for subsequent development.
+
+The original philosophical question remains central to the project:
+
+**How can an intelligent system exercise judgment while remaining accountable to the principles that govern its actions?**
+
+VERRAL continues to explore this question through the development of increasingly capable, evidence-driven, and accountable cybersecurity investigation systems.
+
+The objective is not simply to integrate more cybersecurity tools.
+
+It is to develop a cohesive investigative framework capable of collecting, connecting, interpreting, and ultimately coordinating security evidence under appropriate human oversight.
+
+## Roadmap Disclaimer
+
+All future versions and capabilities described in this roadmap represent proposed development objectives.
+
+Implementation details, dependencies, version assignments, and development priorities may change based on technical feasibility, verification results, resource requirements, security considerations, and community feedback.
+
+No future release dates are guaranteed.
+
+VERRAL v1.1.0 remains the current public release.
+
+---
+
+**VERRAL — Created by Chris Connell**
+
+*Understand. Simplify. Discover. Detect. Connect. Evaluate. Coordinate.*
+
+*Intelligence guided by evidence, integrity, and accountability.*
+
+---
+
+## Previous Roadmaps and Historical Release Documentation
+
+The documentation below is preserved as a historical record of VERRAL's development, previous strategic objectives, published releases, and verification milestones.
+
+The revised strategic development roadmap above supersedes earlier proposed version assignments without removing their historical significance.
+
+---
 # VERRAL — Proposed Development Roadmap
 
 **Verifiable Evidence Review, Reporting and Audit Logs**
