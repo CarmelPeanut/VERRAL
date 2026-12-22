@@ -780,3 +780,35 @@ localhost live capture workflows were also verified.
 License: GNU General Public License v3.0.
 
 Created by Chris Connell.
+
+
+## Release 1.1.1 — Guided Investigation and Education
+
+**Automate. Investigate. Educate.**
+
+- Interactive guided investigation workspace.
+- Integrated cybersecurity lessons and practice exercises.
+- Contextual Red, Blue, and Purple Team guidance.
+- AI Tutor mode powered by local Ollama.
+- Expanded Tutor response allowance of 1,536 tokens.
+- Follow-up educational conversations.
+- Integrated Ollama connection instructions.
+- Optional learning guidance.
+- Redesigned dashboard illustration.
+- Clear Red Team workspace identification.
+- Existing authorization and audit protections preserved.
+
+### Verification
+
+- 1,646 regression tests passed.
+- Learning and Tutor graphical workflows verified.
+- Live Ollama Tutor response verified.
+
+Tutor responses may reach their generation limit.
+Users can request examples or additional explanations
+through follow-up questions.
+
+This release remains focused on lightweight,
+accessible cybersecurity investigation and education.
+
+**Less navigation, more investigation.**

@@ -16,7 +16,7 @@ class TestApplicationInfo(unittest.TestCase):
         self.assertTrue(APP_NAME)
 
     def test_version(self):
-        self.assertEqual(VERSION, "1.1.0")
+        self.assertEqual(VERSION, "1.1.1")
 
     def test_creator(self):
         self.assertEqual(CREATOR, "Chris Connell")

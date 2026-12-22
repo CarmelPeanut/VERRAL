@@ -75,6 +75,16 @@ CHAT_SYSTEM_PROMPT = (
     "Testing requires an individually authorized selected target."
 )
 
+from gui.guided_panel import mount_guidance
+
+
+from gui.dashboard_art import mount_dashboard_art
+
+from gui.learning_workspace import (
+    mount_learning_entry, mount_learning_workspace
+)
+
+
 class PentesterGUI(ctk.CTk):
 
     def __init__(self):
@@ -156,7 +166,7 @@ class PentesterGUI(ctk.CTk):
         ]:
             ctk.CTkButton(
                 self.sidebar,
-                text=name,
+                text=("Red Team" if name == "Scanner" else name),
                 height=40,
                 command=lambda n=name: self.show_page(n)
             ).pack(padx=15, pady=6, fill="x")
@@ -194,12 +204,14 @@ class PentesterGUI(ctk.CTk):
 
         ctk.CTkLabel(
             self.content,
-            text=name,
+            text=("Red Team" if name == "Scanner" else name),
             font=("Arial", 28, "bold")
         ).pack(anchor="w", padx=25, pady=25)
 
         if name == "Dashboard":
 
+            mount_learning_entry(self)
+            mount_dashboard_art(self)
             self.create_card(
                 "Authorized Target", configured_target_label()
             )
@@ -213,6 +225,8 @@ class PentesterGUI(ctk.CTk):
                 "Scanner Status", self.scan_status
             )
 
+        elif name == "Guided Investigation":
+            mount_learning_workspace(self)
         elif name == "Scanner":
             self.show_scanner()
         elif name == "Blue Team":
@@ -253,11 +267,15 @@ class PentesterGUI(ctk.CTk):
         offline = self.traffic_tabs.add("Offline Analysis")
         live = self.traffic_tabs.add("Live Capture")
 
+        mount_guidance(offline, "blue")
+
         self.traffic_page = TrafficAnalysisPage(
             offline, self.launch_traffic
         )
 
         self.traffic_page.pack(fill="both", expand=True)
+
+        mount_guidance(live, "blue")
 
         self.live_capture_page = LiveCapturePage(
             live,
@@ -284,6 +302,8 @@ class PentesterGUI(ctk.CTk):
         self.refresh_live_capture()
 
         correlation = self.traffic_tabs.add("Evidence Correlation")
+
+        mount_guidance(correlation, "purple")
 
         self.purple_page = PurpleAnalysisPage(
             correlation, self.launch_purple
@@ -399,6 +419,8 @@ class PentesterGUI(ctk.CTk):
 
 
     def show_purple(self):
+
+        mount_guidance(self.content, "purple")
 
         self.purple_page = PurpleAnalysisPage(
             self.content,
@@ -657,6 +679,8 @@ class PentesterGUI(ctk.CTk):
         ).pack(anchor="w", padx=20, pady=(0, 10))
 
     def show_scanner(self):
+
+        mount_guidance(self.content, "red")
 
         self.assessment_target_label = ctk.CTkLabel(self.content, text=f'Assessment target: {configured_target_label()}', font=('Arial', 16))
         self.assessment_target_label.pack(anchor="w", padx=25)
@@ -1283,14 +1307,14 @@ class PentesterGUI(ctk.CTk):
             self.mode_selector.set(self.agent_mode)
             return
 
-        if mode in ("Chat", "Agent"):
+        if mode in ("Chat", "Agent", "Tutor"):
             self.agent_mode = mode
 
     def show_chat(self):
 
         self.mode_selector = ctk.CTkSegmentedButton(
             self.content,
-            values=["Chat", "Agent"],
+            values=["Chat", "Agent", "Tutor"],
             command=self.change_mode
         )
 
@@ -1542,18 +1566,26 @@ class PentesterGUI(ctk.CTk):
 
         try:
 
+            from agent.cybersecurity_tutor import build_tutor_messages
+            messages = self.chat_messages[:1] + self.chat_messages[1:][-MAX_HISTORY:]
+
+            if getattr(self, "agent_mode", "Chat") == "Tutor":
+                messages = build_tutor_messages(messages)
+
             response = requests.post(
                 OLLAMA_URL,
                 json={
                     "model": MODEL,
                     "messages": (
-                        self.chat_messages[:1]
-                        + self.chat_messages[1:][-MAX_HISTORY:]
+                        messages
                     ),
                     "stream": False,
                     "options": {
                         "temperature": 0.3,
-                        "num_predict": 512
+                        "num_predict": (
+                            1536 if getattr(self, "agent_mode", "Chat") == "Tutor"
+                            else 512
+                        )
                     }
                 },
                 timeout=(10, 300)
@@ -2120,6 +2152,8 @@ class PentesterGUI(ctk.CTk):
 
 
     def show_reports(self):
+
+        mount_guidance(self.content, "review")
 
         report_dir = (
             Path(__file__).resolve().parents[1]
