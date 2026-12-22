@@ -1,3 +1,223 @@
+# VERRAL v1.1.0 — Official Release Update
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Less navigation. More investigation.*
+
+![Version](https://img.shields.io/badge/version-1.1.0-blue)
+![License](https://img.shields.io/badge/license-GPL--3.0-green)
+![Regression Checks](https://img.shields.io/badge/regression%20checks-1598%20passed-brightgreen)
+![Release](https://img.shields.io/badge/release-published-brightgreen)
+![AI](https://img.shields.io/badge/AI-Local%20Inference-purple)
+
+**Creator:** Chris Connell  
+**Release date:** December 21, 2026  
+**Current version:** 1.1.0  
+**Release status:** Official public release
+
+[Download VERRAL v1.1.0](https://github.com/CarmelPeanut/VERRAL/releases/tag/v1.1.0)
+
+## Overview
+
+VERRAL v1.1.0 represents the next evolutionary step in the development of a locally hosted, modular AI-assisted purple team cybersecurity assessment framework.
+
+Building upon the verified foundation of Version 1.0.0, this release focuses on improving investigative workflows, operational usability, target management, evidence correlation, and the overall user experience.
+
+The objective of this release is to allow investigators to spend less time navigating between application components and more time examining, interpreting, and correlating security evidence.
+
+## What's New in Version 1.1.0
+
+### Enhanced Graphical Experience
+
+- Distinct Red Team, Blue Team, and Purple Team color schemes.
+- Improved visual identification of operational modes.
+- Appearance switching.
+- Improved investigative navigation.
+- More integrated graphical assessment workflows.
+
+### Target Enrollment and Authorization
+
+- Improved target enrollment workflows.
+- Enhanced target management.
+- Improved authorization management.
+- Laboratory policy configuration.
+- Laboratory scope validation.
+- Laboratory policy previews.
+- Improved operational boundary management.
+
+### Network Traffic Investigation
+
+- Improved network capture workflows.
+- Capture limit controls.
+- Endpoint management improvements.
+- Enhanced network evidence review.
+- Improved integration between assessment and investigation workflows.
+
+### Purple Team Evidence Correlation
+
+- Improved correlation between active reconnaissance and passive network observations.
+- Enhanced evidence handoff between assessment workflows.
+- More integrated investigative processes.
+- Reduced unnecessary navigation between application components.
+- Continued separation of verified observations, potential concerns, and confirmed findings.
+
+### Application Integrity and Accountability
+
+- Continued protection of application configuration and authorization records.
+- Preservation of established audit mechanisms.
+- Improved operational consistency.
+- Development integrity verification.
+- Regression testing of existing functionality.
+- Verified external backup and recovery.
+- Public release privacy review.
+
+## Operational Modes
+
+| Mode | Primary function |
+| --- | --- |
+| Red Team | Authorized active network reconnaissance and security assessment using Nmap. |
+| Blue Team | Network traffic observation and defensive evidence investigation using TShark. |
+| Purple Team | Correlation and integrated review of offensive and defensive security evidence. |
+
+Each operational mode incorporates a distinct visual identity while retaining the framework's foundational principles of authorization, evidence, integrity, and accountability.
+
+## Version 1.1.0 Release Verification
+
+| Verification category | Reported result |
+| --- | --- |
+| Development regression checks | 1,598 passed |
+| Public release files reviewed | 90 |
+| Red Team color scheme | PASS |
+| Blue Team color scheme | PASS |
+| Purple Team color scheme | PASS |
+| Graphical workflow verification | PASS |
+| Fresh installation verification | PASS |
+| Dependency verification | PASS |
+| Development integrity verification | PASS |
+| Windows external backup verification | PASS |
+| Public release privacy review | PASS |
+| Remote GitHub commit verification | PASS |
+| Remote GitHub version tag verification | PASS |
+| Official GitHub release publication | PASS |
+
+These results represent internal development and release verification. They do not establish independent security certification, formal performance benchmarks, or comprehensive vulnerability detection accuracy.
+
+## Development Progress
+
+| Development milestone | Reported verification |
+| --- | ---: |
+| Original AI Pentester foundation | 466 |
+| Application reliability expansion | 818 |
+| Application-state protection | 1,181 |
+| VERRAL v1.0.0 | 1,473 |
+| **VERRAL v1.1.0** | **1,598** |
+
+Version 1.1.0 represents an increase of 125 reported regression checks over Version 1.0.0.
+
+These figures represent separate development checkpoints and potentially overlapping verification scopes. They should not be added together or interpreted as independent performance benchmarks.
+
+## Release History
+
+| Version | Release date | Primary milestone |
+| --- | --- | --- |
+| AI Pentester | December 2026 | Original development foundation |
+| VERRAL v1.0.0 | December 21, 2026 | Initial public purple team framework |
+| VERRAL v1.1.0 | December 21, 2026 | Enhanced investigative workflows, authorization, and evidence correlation |
+
+## Project Philosophy
+
+VERRAL continues to explore its original philosophical question:
+
+**How can an intelligent system exercise judgment while remaining accountable to the principles that govern its actions?**
+
+The framework maintains a distinction between intelligence and operational authority.
+
+Artificial intelligence may assist with interpreting evidence, identifying potential concerns, and recommending actions without possessing unrestricted authority to execute them.
+
+Version 1.1.0 extends this philosophy by improving how human investigators interact with security evidence and AI-assisted interpretations.
+
+## Core Design Principles
+
+- Authorization before operational execution.
+- Evidence before conclusions.
+- Accountability through auditable activity.
+- Integrity through verification.
+- Human oversight of artificial intelligence.
+- Privacy-conscious evidence handling.
+- Modularity and operational reliability.
+- Transparency regarding capabilities and limitations.
+
+## Installation and Availability
+
+VERRAL v1.1.0 is publicly available through GitHub.
+
+- Repository: https://github.com/CarmelPeanut/VERRAL
+- Latest release: https://github.com/CarmelPeanut/VERRAL/releases/tag/v1.1.0
+
+Refer to the repository's installation documentation for dependency requirements, configuration, initialization, and application launch instructions.
+
+VERRAL continues to support local AI inference through Ollama, with Qwen 2.5 3B serving as the tested development model.
+
+## Future Development
+
+Potential areas of future development include:
+
+- Formal performance benchmarking.
+- AI interpretation accuracy evaluation.
+- Expanded evidence correlation.
+- Additional cybersecurity tool integration.
+- Enhanced defensive investigation capabilities.
+- Improved forensic evidence management.
+- Alternative local language models.
+- Application performance optimization.
+- Independent security review.
+- Community feedback and contributions.
+
+Future development will continue to prioritize a lightweight, modular architecture without unnecessarily compromising established functionality.
+
+## Responsible Use
+
+VERRAL is intended for authorized cybersecurity assessment, education, research, defensive investigation, and controlled laboratory experimentation.
+
+All network assessment and traffic capture activities must remain within explicitly authorized boundaries.
+
+AI-generated interpretations require human review.
+
+VERRAL remains an experimental cybersecurity framework and is not a replacement for qualified security professionals or independently validated enterprise security solutions.
+
+## Creator and Development Attribution
+
+**Chris Connell — Creator and Project Director**
+
+VERRAL was conceived and directed by Chris Connell, with ChatGPT assisting in software architecture, implementation, debugging, testing, documentation, and release preparation.
+
+The project demonstrates an ongoing collaboration between human-directed conceptual development and AI-assisted software engineering.
+
+## License
+
+Copyright © 2026 Chris Connell.
+
+VERRAL is distributed under the GNU General Public License, Version 3 only (GPL-3.0-only).
+
+Refer to the repository's LICENSE file for complete license terms.
+
+---
+
+**VERRAL v1.1.0**
+
+*Less navigation. More investigation.*
+
+*Intelligence guided by evidence, integrity, and accountability.*
+
+---
+
+## Historical Release Documentation
+
+The documentation below is preserved as a historical record of VERRAL's development.
+
+Previous version information, verification results, capabilities, and development objectives reflect their respective release checkpoints and may have been superseded by Version 1.1.0.
+
+---
 # VERRAL v1.0.0 — Official Release Update
 
 **Verifiable Evidence Review, Reporting and Audit Logs**
