@@ -23,13 +23,17 @@ def critical_audit(writer, *args, **kwargs):
         return False
 
 
-def run_assessment():
+def run_assessment(*, mode="general"):
 
     """Run a manually approved authorized assessment."""
 
     try:
 
-        context = create_assessment_context()
+        context = (
+            create_assessment_context()
+            if mode == "general"
+            else create_assessment_context(mode=mode)
+        )
 
         valid, reason = validate_scope(context.target)
 
@@ -66,6 +70,12 @@ def run_assessment():
     print("Proposed action: Nmap service discovery")
     print(f"Assessment ID: {context.assessment_id}")
     print(f"Authorized target: {context.target}")
+
+    print("Assessment mode:", mode)
+
+    if mode == "profile_targeted":
+        print("Profile:", context.profile_name)
+        print("Targeted TCP ports:", context.targeted_ports)
     print(f"Requested model: {context.model}")
     print(f"Scanner timeout: {context.scanner_timeout}s")
 

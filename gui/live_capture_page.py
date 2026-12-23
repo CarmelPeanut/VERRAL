@@ -3,6 +3,13 @@
 import json
 import customtkinter as ctk
 from tools.capture_options import load_capture_options
+from tools.capture_suggestions import (
+    suggest_capture_endpoint,
+    suggest_profile_port
+)
+from config.environment_profile_store import load_profiles
+from config.settings_manager import load_settings_strict
+
 
 
 class LiveCapturePage(ctk.CTkFrame):
@@ -42,7 +49,8 @@ class LiveCapturePage(ctk.CTkFrame):
 
         self.endpoint_menu = ctk.CTkOptionMenu(
             endpoints,
-            values=["Select authorized endpoints"]
+            values=["Select authorized endpoints"],
+            command=self.handle_endpoint_selection
         )
 
         self.endpoint_menu.pack(
@@ -177,19 +185,58 @@ class LiveCapturePage(ctk.CTkFrame):
         self.refresh_endpoints()
 
 
-    def refresh_endpoints(self):
+    def handle_endpoint_selection(self, label):
+        if self.busy:
+            return
 
+        self.permission.deselect()
+
+        endpoint = self.endpoint_options.get(label)
+
+        if endpoint is None:
+            return
+
+        port = suggest_profile_port(
+            endpoint.peer_address,
+            getattr(self, "capture_profiles", ())
+        )
+
+        self.port.delete(0, "end")
+
+        if port is not None:
+            self.port.insert(0, str(port))
+            self.protocol.set("tcp")
+
+    def refresh_endpoints(self):
         if self.busy:
             return False
 
         previous = self.endpoint_menu.get()
+        previous_target = getattr(
+            self, "_active_capture_target", None
+        )
+
+        placeholder = "Select authorized endpoints"
 
         try:
             self.endpoint_options = load_capture_options()
+            settings = load_settings_strict()
+
+            target = settings["security"]["authorized_target"]
+
+            self.capture_profiles = load_profiles()
+
+            suggested, port = suggest_capture_endpoint(
+                self.endpoint_options,
+                target,
+                self.capture_profiles
+            )
 
         except (OSError, ValueError, RuntimeError) as error:
-
             self.endpoint_options = {}
+            self.capture_profiles = ()
+            target = None
+            suggested = None
 
             self.status.configure(
                 text=f"Endpoint discovery failed: {error}",
@@ -198,31 +245,29 @@ class LiveCapturePage(ctk.CTkFrame):
 
         choices = list(self.endpoint_options)
 
-        placeholder = "Select authorized endpoints"
-
         self.endpoint_menu.configure(
             values=[placeholder] + choices,
             state="normal" if choices else "disabled"
         )
 
-        if previous in self.endpoint_options:
-
+        if (
+            target == previous_target
+            and previous in self.endpoint_options
+        ):
             self.endpoint_menu.set(previous)
 
-        elif "lo | 127.0.0.1" in self.endpoint_options:
-
-            self.endpoint_menu.set("lo | 127.0.0.1")
-
         else:
+            selection = suggested or placeholder
+            self.endpoint_menu.set(selection)
+            self.handle_endpoint_selection(selection)
 
-            self.endpoint_menu.set(placeholder)
+        self._active_capture_target = target
 
         self.start_button.configure(
             state="normal" if choices else "disabled"
         )
 
         return bool(choices)
-
 
     def submit(self):
 

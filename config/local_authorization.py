@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from config.lab_policy import load_lab_policy
-from config.lab_scope import validate_lab_scope
+from config.lab_scope import validate_primary_lab_scope as validate_lab_scope
 from config.authorization_manager import is_authorized
 from config.quick_authorization import quick_authorize
 from tools.local_interfaces import discover_local_interfaces

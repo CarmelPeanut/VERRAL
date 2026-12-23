@@ -101,17 +101,23 @@ def save_lab_policy(
                 "reason": reason.strip()
             }
 
+            if current.environments or candidate.environments:
+                details["previous_environments"] = (
+                    lab_policy.serialize_lab_policy(current)
+                    .get("environments", [])
+                )
+                details["requested_environments"] = (
+                    lab_policy.serialize_lab_policy(candidate)
+                    .get("environments", [])
+                )
+
             if not write_review_audit(
                 "lab_policy_change_requested",
                 details
             ):
                 raise RuntimeError("Required policy audit failed")
 
-            content = {
-                "version": 1,
-                "network": str(candidate.network),
-                "interface": candidate.interface
-            }
+            content = lab_policy.serialize_lab_policy(candidate)
 
             temporary = None
 

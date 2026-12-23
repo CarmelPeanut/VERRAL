@@ -9,14 +9,48 @@ sys.path.insert(
 
 from config.settings_manager import load_settings_strict as load_settings
 from config.assessment_context import AssessmentContext
+from config.assessment_context import assessment_scope_metadata
 from config.authorization_manager import is_authorized
 from config.target_validator import validate_scope
 from config.lab_route import require_lab_route
 import xml.etree.ElementTree as ET
+from config.network_environment import NetworkEnvironment
 
 
-def scan_localhost(context=None):
+def scan_localhost(context=None, *, ports=None):
     """Run a validated single-target assessment."""
+
+    if type(context) is AssessmentContext:
+        assessment_scope_metadata(context)
+
+        if context.assessment_mode == "profile_targeted":
+            if ports is not None and ports != context.targeted_ports:
+                raise ValueError(
+                    "Ports differ from approved assessment context"
+                )
+
+            ports = context.targeted_ports
+
+    if ports is not None:
+        if (
+            type(ports) is not tuple
+            or not ports
+            or len(ports) > 256
+            or any(
+                type(port) is not int
+                or not 1 <= port <= 65535
+                for port in ports
+            )
+            or len(set(ports)) != len(ports)
+        ):
+            raise ValueError("Invalid targeted TCP ports")
+
+        if context is None:
+            raise PermissionError(
+                "Targeted assessments require an assessment context"
+            )
+
+    environment = None
 
     settings = load_settings()
 
@@ -58,7 +92,7 @@ def scan_localhost(context=None):
 
     if target != "127.0.0.1":
 
-        require_lab_route(target)
+        environment = require_lab_route(target)
 
         if not is_authorized(target):
             raise PermissionError(
@@ -73,6 +107,20 @@ def scan_localhost(context=None):
         target
     ]
 
+    routed = (
+        type(environment) is NetworkEnvironment
+        and environment.mode == "routed"
+    )
+
+    if routed:
+        command.insert(1, "-Pn")
+
+    if ports is not None:
+        command[-1:-1] = [
+            "-p",
+            ",".join(str(port) for port in ports)
+        ]
+
     result = subprocess.run(
         command,
         capture_output=True,
@@ -84,6 +132,18 @@ def scan_localhost(context=None):
         raise RuntimeError(result.stderr)
 
     root = ET.fromstring(result.stdout)
+    if routed:
+        hosts = root.findall(".//host")
+
+        if not any(
+            host.find("status") is not None
+            and host.find("status").get("state") == "up"
+            for host in hosts
+        ):
+            raise RuntimeError(
+                "Routed assessment returned no host record"
+            )
+
     findings = []
 
     for port in root.findall(".//port"):

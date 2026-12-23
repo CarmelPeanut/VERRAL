@@ -22,6 +22,7 @@ PRIVATE_NETWORKS = (
 class LabPolicy:
     network: IPv4Network
     interface: str
+    environments: tuple = ()
 
 
 DEFAULT_POLICY = LabPolicy(
@@ -31,6 +32,13 @@ DEFAULT_POLICY = LabPolicy(
 
 
 def validate_lab_policy(data):
+    if type(data) is dict and data.get("version") == 2:
+        return validate_multi_environment_policy(data)
+
+    return validate_legacy_lab_policy(data)
+
+
+def validate_legacy_lab_policy(data):
 
     if type(data) is not dict:
         raise ValueError("Invalid laboratory policy")
@@ -65,6 +73,80 @@ def validate_lab_policy(data):
         raise ValueError("Invalid laboratory interface")
 
     return LabPolicy(network, interface)
+
+
+def validate_multi_environment_policy(data):
+    from config.network_environment import NetworkEnvironment
+
+    if set(data) != {
+        "version", "network", "interface", "environments"
+    }:
+        raise ValueError("Invalid multi-environment policy fields")
+
+    if type(data["version"]) is not int or data["version"] != 2:
+        raise ValueError("Unsupported policy version")
+
+    primary = validate_legacy_lab_policy({
+        "version": 1,
+        "network": data["network"],
+        "interface": data["interface"]
+    })
+
+    entries = data["environments"]
+
+    if type(entries) is not list or not 1 <= len(entries) <= 16:
+        raise ValueError("Invalid environment count")
+
+    networks = [primary.network]
+    names = set()
+    environments = []
+
+    for entry in entries:
+        if type(entry) is not dict or set(entry) != {
+            "name", "network", "interface",
+            "source_network", "gateway"
+        }:
+            raise ValueError("Invalid environment fields")
+
+        environment = NetworkEnvironment(**entry)
+        network = environment.policy.network
+        name = environment.name.casefold()
+
+        if name in names:
+            raise ValueError("Duplicate environment name")
+
+        if any(network.overlaps(other) for other in networks):
+            raise ValueError("Overlapping environment networks")
+
+        names.add(name)
+        networks.append(network)
+        environments.append(environment)
+
+    return LabPolicy(
+        primary.network,
+        primary.interface,
+        tuple(environments)
+    )
+
+
+def serialize_lab_policy(policy):
+    from dataclasses import asdict
+
+    data = {
+        "version": 1,
+        "network": str(policy.network),
+        "interface": policy.interface
+    }
+
+    if policy.environments:
+        data["version"] = 2
+        data["environments"] = [
+            asdict(environment)
+            for environment in policy.environments
+        ]
+
+    validate_lab_policy(data)
+    return data
 
 
 def load_lab_policy():

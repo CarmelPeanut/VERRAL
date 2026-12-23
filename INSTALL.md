@@ -1,4 +1,4 @@
-# Installing VERRAL 1.1.2
+# Installing VERRAL 1.2.1
 
 ## Requirements
 
@@ -9,9 +9,9 @@
 - Nmap
 - TShark
 - Wireshark for graphical packet viewing
-- Ollama with the qwen2.5:3b model
+- Ollama with the qwen2.5:3b model for AI features
 
-The verified V1.0 deployment uses a Linux virtual
+The verified v1.2.1 deployment uses a Linux virtual
 machine and a Windows Ollama host.
 
 ## Python environment
@@ -33,7 +33,7 @@ valid settings.
 
 ## Ollama connection
 
-The verified V1.0 configuration expects Ollama at:
+The verified v1.2.1 configuration expects Ollama at:
 
     http://192.168.56.1:11434
 
@@ -65,3 +65,20 @@ Chris Connell
 ## Installation verification
 
     python -m unittest discover -s tests -v
+
+
+## Network environments
+
+New installations start with localhost authorization.
+
+Additional private network environments and individual
+target profiles can be configured through the application.
+
+Remote assessments require explicit authorization and
+successful route verification.
+
+Routed packet capture only observes authorized endpoint
+traffic visible to the selected local interface.
+
+If Ollama is unavailable, assessment evidence can still
+be collected and retained without AI analysis.

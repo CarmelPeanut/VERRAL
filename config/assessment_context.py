@@ -20,9 +20,44 @@ class AssessmentContext:
     model: str
     scanner_timeout: int
     started_at: str
+    assessment_mode: str = "general"
+    profile_name: str | None = None
+    targeted_ports: tuple[int, ...] = ()
 
 
-def create_assessment_context(settings=None):
+
+def assessment_scope_metadata(context):
+    if type(context) is not AssessmentContext:
+        raise TypeError("Invalid assessment context")
+
+    if context.assessment_mode == "general":
+        if context.profile_name is not None or context.targeted_ports != ():
+            raise ValueError("Unexpected general assessment metadata")
+
+        return {"assessment_mode": "general"}
+
+    if context.assessment_mode != "profile_targeted":
+        raise ValueError("Invalid assessment mode")
+
+    from config.environment_profiles import EnvironmentProfile
+
+    profile = EnvironmentProfile(
+        context.profile_name,
+        context.target,
+        context.targeted_ports
+    )
+
+    if not 1 <= len(profile.expected_tcp_ports) <= 256:
+        raise ValueError("Invalid targeted assessment scope")
+
+    return {
+        "assessment_mode": "profile_targeted",
+        "profile_name": profile.name,
+        "targeted_tcp_ports": list(profile.expected_tcp_ports)
+    }
+
+
+def create_assessment_context(settings=None, *, mode="general"):
     """Capture validated assessment configuration."""
 
     if settings is None:
@@ -42,11 +77,40 @@ def create_assessment_context(settings=None):
             "Target is not authorized"
         )
 
+    profile_name = None
+    targeted_ports = ()
+
+    if mode not in ("general", "profile_targeted"):
+        raise ValueError("Invalid assessment mode")
+
+    if mode == "profile_targeted":
+        from config.environment_profile_store import load_profiles
+
+        profile = next(
+            (
+                profile for profile in load_profiles()
+                if profile.address == target
+            ),
+            None
+        )
+
+        if profile is None:
+            raise ValueError("Target has no saved environment profile")
+
+        if not 1 <= len(profile.expected_tcp_ports) <= 256:
+            raise ValueError("Profile has no valid targeted port scope")
+
+        profile_name = profile.name
+        targeted_ports = profile.expected_tcp_ports
+
     return AssessmentContext(
         assessment_id=str(uuid4()),
         target=target,
         model=settings["ai"]["model"],
         scanner_timeout=settings["scanner"]["timeout"],
+        assessment_mode=mode,
+        profile_name=profile_name,
+        targeted_ports=targeted_ports,
         started_at=datetime.now(
             timezone.utc
         ).isoformat()

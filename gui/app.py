@@ -32,6 +32,7 @@ from gui.packet_explorer_worker import execute_packet_explorer
 from gui.purple_worker import execute_purple
 from gui.live_capture_page import LiveCapturePage
 from gui.quick_authorization_panel import QuickAuthorizationPanel
+from gui.environment_profile_panel import EnvironmentProfilePanel
 from gui.live_capture_worker import execute_live_capture
 from tools.live_capture import validate_request
 from tools.capture_access import validate_capture_file, open_raw_capture
@@ -834,12 +835,22 @@ class PentesterGUI(ctk.CTk):
         self.assessment_target_label = ctk.CTkLabel(self.content, text=f'Assessment target: {configured_target_label()}', font=('Arial', 16))
         self.assessment_target_label.pack(anchor="w", padx=25)
 
-        self.scanner_authorization = QuickAuthorizationPanel(
+        self.environment_profile_panel = EnvironmentProfilePanel(
             self.content,
             state_provider=lambda: protected_flags(self),
             on_complete=lambda: self.assessment_target_label.configure(
                 text=f"Assessment target: {configured_target_label()}"
-            ),
+            )
+        )
+
+        self.environment_profile_panel.pack(
+            fill="x", padx=25, pady=8
+        )
+
+        self.scanner_authorization = QuickAuthorizationPanel(
+            self.content,
+            state_provider=lambda: protected_flags(self),
+            on_complete=self.refresh_environment_profile,
             select_target=True
         )
 
@@ -853,6 +864,25 @@ class PentesterGUI(ctk.CTk):
             text_color="#60a5fa"
         )
         self.status_label.pack(anchor="w", padx=25)
+
+        self.assessment_mode = "general"
+
+        self.assessment_mode_menu = ctk.CTkOptionMenu(
+            self.content,
+            values=[
+                "General service assessment",
+                "Profile-targeted assessment"
+            ],
+            command=self.set_assessment_mode
+        )
+
+        self.assessment_mode_menu.set(
+            "General service assessment"
+        )
+
+        self.assessment_mode_menu.pack(
+            anchor="w", padx=25, pady=5
+        )
 
         self.scan_button = ctk.CTkButton(
             self.content,
@@ -876,6 +906,19 @@ class PentesterGUI(ctk.CTk):
         )
 
         self.refresh_output()
+
+    def refresh_environment_profile(self):
+        self.assessment_target_label.configure(
+            text=f"Assessment target: {configured_target_label()}"
+        )
+        self.environment_profile_panel.refresh()
+
+    def set_assessment_mode(self, selection):
+        self.assessment_mode = (
+            "profile_targeted"
+            if selection == "Profile-targeted assessment"
+            else "general"
+        )
 
     def refresh_output(self):
 
@@ -932,7 +975,13 @@ class PentesterGUI(ctk.CTk):
 
         try:
 
-            context = create_assessment_context()
+            mode = getattr(self, "assessment_mode", "general")
+
+            context = (
+                create_assessment_context(mode="profile_targeted")
+                if mode == "profile_targeted"
+                else create_assessment_context()
+            )
 
         except (OSError, ValueError, PermissionError) as error:
 
@@ -971,11 +1020,24 @@ class PentesterGUI(ctk.CTk):
             )
             return
 
+        scope_description = ""
+
+        if mode == "profile_targeted":
+            ports = ", ".join(
+                str(port) for port in context.targeted_ports
+            )
+
+            scope_description = (
+                f"Profile: {context.profile_name}\n"
+                f"Targeted TCP ports: {ports}\n\n"
+            )
+
         approved = messagebox.askyesno(
             "Scan Authorization",
             "Proposed action: Nmap service discovery\n\n"
             f"Authorized target: {context.target}\n\n"
-            "Do you approve this scan?"
+            + scope_description
+            + "Do you approve this scan?"
         )
 
         if not approved:

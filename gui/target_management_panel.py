@@ -7,6 +7,7 @@ from config.authorization_manager import (
 
 from config.authorization_review import build_review
 from config.target_activation import set_target_enabled
+from config.target_retirement import retire_disabled_target
 from config.target_selection import select_authorized_target
 from config.target_workflow import enable_and_select
 from config.settings_manager import load_settings_strict
@@ -89,7 +90,8 @@ class TargetManagementPanel(ctk.CTkFrame):
             ("enable", "Enable Target"),
             ("enable_select", "Enable and Select Target"),
             ("disable", "Disable Target"),
-            ("select", "Select Assessment Target")
+            ("select", "Select Assessment Target"),
+            ("retire", "Retire Disabled Target")
         ):
 
             button = ctk.CTkButton(
@@ -245,6 +247,16 @@ class TargetManagementPanel(ctk.CTkFrame):
                 enable and record.address != self.current_target
             ))
 
+        retirement = getattr(self, "retire_button", None)
+
+        if retirement is not None:
+            buttons.append((
+                retirement,
+                enable
+                and record.address != DEFAULT_TARGET
+                and record.address != self.current_target
+            ))
+
         for button, allowed in buttons:
 
             button.configure(
@@ -328,6 +340,15 @@ class TargetManagementPanel(ctk.CTkFrame):
                         warnings.append(
                             "Authorization changed. Assessment blocked."
                         )
+
+            elif action == "retire":
+                result = retire_disabled_target(
+                    record,
+                    confirmed=True,
+                    reason=self.reason_entry.get()
+                )
+
+                message = f"Target retired: {record.address}."
 
             elif action == "select":
 

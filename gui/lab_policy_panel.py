@@ -4,6 +4,9 @@ import customtkinter as ctk
 
 from config.lab_policy import load_lab_policy
 from config.lab_policy_persistence import save_lab_policy
+from config.environment_policy_draft import build_policy_draft
+from gui.network_environment_editor import NetworkEnvironmentEditor
+
 
 
 class LabPolicyPanel(ctk.CTkFrame):
@@ -33,6 +36,20 @@ class LabPolicyPanel(ctk.CTkFrame):
             placeholder_text="Network interface"
         )
         self.interface_entry.pack(fill="x", padx=15, pady=5)
+
+        self.environment_editor = NetworkEnvironmentEditor(
+            self,
+            require_idle=self.require_idle,
+            primary_provider=lambda: (
+                self.network_entry.get().strip(),
+                self.interface_entry.get().strip()
+            ),
+            status=self.set_status
+        )
+
+        self.environment_editor.pack(
+            fill="x", padx=15, pady=8
+        )
 
         self.reason_entry = ctk.CTkEntry(
             self,
@@ -91,6 +108,10 @@ class LabPolicyPanel(ctk.CTkFrame):
 
             self.confirmation.deselect()
 
+            self.environment_editor.set_environments(
+                self.current_policy.environments
+            )
+
             self.save_button.configure(state="normal")
 
             self.set_status("Laboratory policy loaded.", "#22c55e")
@@ -113,12 +134,14 @@ class LabPolicyPanel(ctk.CTkFrame):
             if self.current_policy is None:
                 raise RuntimeError("Reload laboratory policy first")
 
+            data = build_policy_draft(
+                self.network_entry.get().strip(),
+                self.interface_entry.get().strip(),
+                self.environment_editor.environments
+            )
+
             result = save_lab_policy(
-                {
-                    "version": 1,
-                    "network": self.network_entry.get().strip(),
-                    "interface": self.interface_entry.get().strip()
-                },
+                data,
                 self.current_policy,
                 confirmed=self.confirmation.get() == 1,
                 reason=self.reason_entry.get()

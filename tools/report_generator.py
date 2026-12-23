@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
 from config.assessment_context import AssessmentContext
+from config.assessment_context import assessment_scope_metadata
 from config.target_validator import validate_scope
 
 
@@ -17,6 +18,9 @@ def save_report(findings, analysis, context=None):
     assessment_id = None
     started_at = None
     scanner_timeout = None
+    scope_metadata = {"assessment_mode": "general"}
+    scan_scope = "Default TCP port selection"
+    scope_description = ""
 
     if context is not None:
 
@@ -65,6 +69,21 @@ def save_report(findings, analysis, context=None):
         started_at = context.started_at
         scanner_timeout = context.scanner_timeout
 
+        scope_metadata = assessment_scope_metadata(context)
+
+        if context.assessment_mode == "profile_targeted":
+            ports = ", ".join(
+                str(port) for port in context.targeted_ports
+            )
+
+            scan_scope = f"Targeted TCP ports: {ports}"
+
+            scope_description = (
+                f"Assessment mode: Profile-targeted\n\n"
+                f"Profile: {context.profile_name}\n\n"
+                f"Scope: {scan_scope}\n\n"
+            )
+
     if not isinstance(findings, list):
         raise ValueError("Findings must be a list")
 
@@ -75,6 +94,16 @@ def save_report(findings, analysis, context=None):
 
         if finding.get("target") != target:
             raise ValueError("Finding target mismatch")
+
+        if scope_metadata["assessment_mode"] == "profile_targeted":
+            if (
+                finding.get("protocol") != "tcp"
+                or type(finding.get("port")) is not int
+                or finding["port"] not in scope_metadata["targeted_tcp_ports"]
+            ):
+                raise ValueError(
+                    "Finding outside targeted assessment scope"
+                )
 
     if not isinstance(analysis, str) or not analysis.strip():
         raise ValueError("Invalid AI analysis")
@@ -96,12 +125,15 @@ def save_report(findings, analysis, context=None):
         "authorized_target": target,
         "scanner": "Nmap",
         "model": model,
-        "scan_scope": "Default TCP port selection",
+        "scan_scope": scan_scope,
         "findings": findings,
         "confirmed_vulnerabilities": [],
         "ai_analysis": analysis,
         "analysis_verified": False
     }
+
+    if scope_metadata["assessment_mode"] == "profile_targeted":
+        report.update(scope_metadata)
 
     json_file.write_text(
         json.dumps(report, indent=4),
@@ -129,6 +161,13 @@ def save_report(findings, analysis, context=None):
         "AI analysis requires independent verification.\n"
         "No vulnerabilities are confirmed by this scan alone.\n"
     )
+
+    if scope_description:
+        markdown = markdown.replace(
+            "## Scan Evidence\n\n",
+            scope_description + "## Scan Evidence\n\n",
+            1
+        )
 
     markdown_file.write_text(markdown, encoding="utf-8")
 

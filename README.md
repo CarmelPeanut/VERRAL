@@ -1,3 +1,126 @@
+# VERRAL v1.2.1
+
+## Environment Flexibility and Workflow Optimization
+
+**Created by Chris Connell**
+
+VERRAL is a locally hosted, supervised, AI-assisted
+Purple Team security assessment framework.
+
+Version 1.2.1 expands VERRAL beyond a single laboratory
+environment through configurable network policies,
+reusable endpoint profiles, and integrated assessment
+and packet capture workflows.
+
+## What's New
+
+### Network Environment Management
+
+- Selectable localhost, virtual laboratory, and
+  authorized private network environments.
+- Configurable direct and routed network policies.
+- Support for authorized endpoints on physical networks.
+- Route verification before remote assessments.
+- Network environment creation, modification, and removal.
+
+### Assessment Profiles
+
+- Reusable and individually configurable endpoint profiles.
+- General and profile-targeted assessment modes.
+- Configurable expected TCP service ports.
+- Integrated graphical profile management.
+- Authorized target retirement without deleting
+  historical assessment evidence.
+
+### Network Traffic Investigation
+
+- Automatic capture endpoint selection.
+- Automatic port suggestions from selected profiles.
+- Manually adjustable capture parameters.
+- Support for authorized routed network captures.
+- Continued integration with Packet Explorer and
+  Purple Team evidence correlation.
+
+Packet capture is limited to traffic visible to the
+selected interface and authorized endpoints. It does
+not automatically monitor every device on a Wi-Fi network.
+
+### AI Analysis and Reporting
+
+- Profile-aware assessment metadata.
+- Accurate targeted assessment scope in reports.
+- Deterministic handling of empty scan evidence.
+- Evidence retention when the AI service is unavailable.
+- Improved evidence-based analysis instructions.
+
+AI-generated interpretations remain unverified until
+independently supported by evidence.
+
+## Release Verification
+
+| Verification | Result |
+|---|---|
+| Regression tests | 1,785 passed |
+| Additional regression tests | 105 |
+| Public distribution tests | 240 passed |
+| Regression success rate | 100% |
+| GUI smoke test | Passed |
+| Packet Explorer GUI smoke test | Passed |
+| Authorized physical network assessment | Passed |
+| Routed packet capture | Passed |
+| Live Ollama assessment | Passed |
+
+## Performance Baseline
+
+Measured on the existing development laptop:
+
+| Metric | Result |
+|---|---:|
+| Regression suite runtime | 13.425 seconds |
+| Total elapsed time | 13.937 seconds |
+| Peak child process RSS | 69.16 MiB |
+| User CPU time | 12.694 seconds |
+| System CPU time | 3.339 seconds |
+
+Development hardware:
+
+- Intel Core i5-10210U
+- 16 GB system RAM
+- Intel integrated graphics
+- Parrot Security OS in VirtualBox
+- Locally hosted Qwen2.5:3B through Ollama
+
+These measurements describe the regression workload,
+not total application or model inference resource usage.
+
+## Updated Development Direction
+
+| Version | Development focus |
+|---|---|
+| v1.2.1 | Environment flexibility and workflow optimization |
+| v1.2.2 | AI responsiveness, hardware profiles, and model flexibility |
+| v2.0 | Vulnerability intelligence, passive OSINT, and remediation |
+| v2.1 | Defensive intelligence and detection |
+| Future releases | Advanced evidence correlation and supervised AI workflows |
+
+Future development will emphasize modular architecture,
+model independence, evidence integrity, measured performance,
+and operator-controlled investigation.
+
+## Responsible Use
+
+VERRAL is intended for authorized security assessments,
+controlled laboratory environments, defensive investigation,
+and cybersecurity education.
+
+## Historical Documentation
+
+The following documentation preserves previous releases
+and development proposals. Earlier roadmap entries are
+historical and may differ from the updated direction above.
+
+---
+
 # VERRAL — Revised Strategic Development Roadmap
 
 **Verifiable Evidence Review, Reporting and Audit Logs**
