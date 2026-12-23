@@ -68,6 +68,7 @@ class WorkerLifecycle:
                 Operation.CHATTING,
                 Operation.SELECTING,
                 Operation.TRAFFIC_ANALYSIS,
+                Operation.PACKET_EXPLORATION,
                 Operation.PURPLE_CORRELATION,
                 Operation.LIVE_CAPTURE
             ):
@@ -115,6 +116,7 @@ class WorkerLifecycle:
         terminal = {
             Operation.SCANNING: "finished",
             Operation.TRAFFIC_ANALYSIS: "traffic_finished",
+            Operation.PACKET_EXPLORATION: "explorer_finished",
             Operation.PURPLE_CORRELATION: "purple_finished",
             Operation.LIVE_CAPTURE: "live_finished",
         }.get(operation, "chat_finished")
@@ -125,6 +127,7 @@ class WorkerLifecycle:
                 "finished",
                 "chat_finished",
                 "traffic_finished",
+                "explorer_finished",
                 "purple_finished",
                 "live_finished",
                 "agent_action"
@@ -153,6 +156,9 @@ class WorkerLifecycle:
 
             elif operation is Operation.TRAFFIC_ANALYSIS:
                 publish("traffic_error", reason)
+
+            elif operation is Operation.PACKET_EXPLORATION:
+                publish("explorer_error", reason)
 
             elif operation is Operation.PURPLE_CORRELATION:
                 publish("purple_error", reason)

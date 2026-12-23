@@ -441,9 +441,22 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
         return available
 
-    def create_section(self, title):
+    def select_settings_tab(self, name):
+        if name not in self.settings_tabs:
+            raise ValueError("Unknown settings tab")
 
-        section = ctk.CTkFrame(self)
+        for frame in self.settings_tabs.values():
+            frame.pack_forget()
+
+        self.settings_tabs[name].pack(fill="x", expand=True)
+        self.settings_tab_menu.set(name)
+        self.active_settings_tab = name
+
+    def create_section(self, title, parent=None):
+
+        section = ctk.CTkFrame(
+            self if parent is None else parent
+        )
 
         section.pack(
             fill="x",
@@ -521,8 +534,43 @@ class SettingsPage(ctk.CTkScrollableFrame):
             pady=(5, 10)
         )
 
+        tabs = (
+            "General", "Red Team", "Blue Team", "Purple Team"
+        )
+
+        self.settings_tab_menu = ctk.CTkSegmentedButton(
+            self,
+            values=list(tabs),
+            command=self.select_settings_tab
+        )
+        self.settings_tab_menu.pack(
+            fill="x", padx=10, pady=(0, 15)
+        )
+
+        tab_body = ctk.CTkFrame(
+            self, fg_color="transparent"
+        )
+        tab_body.pack(fill="both", expand=True)
+
+        self.settings_tabs = {
+            name: ctk.CTkFrame(
+                tab_body, fg_color="transparent"
+            )
+            for name in tabs
+        }
+
+        initial = getattr(
+            self, "active_settings_tab", "General"
+        )
+        self.select_settings_tab(initial)
+
+        general = self.settings_tabs["General"]
+        red = self.settings_tabs["Red Team"]
+        blue = self.settings_tabs["Blue Team"]
+        purple = self.settings_tabs["Purple Team"]
+
         appearance = self.create_section(
-            "Appearance"
+            "Appearance", general
         )
 
         self.theme_menu = ctk.CTkOptionMenu(
@@ -573,7 +621,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
 
         ai = self.create_section(
-            "AI Configuration"
+            "AI Configuration", general
         )
 
         self.create_field(
@@ -592,7 +640,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
         )
 
         timeouts = self.create_section(
-            "Connection Timeouts"
+            "Connection Timeouts", general
         )
 
         for label, key in [
@@ -606,15 +654,13 @@ class SettingsPage(ctk.CTkScrollableFrame):
             )
 
         generation = self.create_section(
-            "AI Generation Parameters"
+            "Chat and Agent Generation", general
         )
 
         for label, key in [
             ("Chat token limit", "chat_token_limit"),
-            ("Assessment token limit", "assessment_token_limit"),
             ("Tool selection token limit", "tool_selection_token_limit"),
             ("Chat temperature", "chat_temperature"),
-            ("Assessment temperature", "assessment_temperature"),
             ("Selection temperature", "selection_temperature")
         ]:
 
@@ -622,8 +668,21 @@ class SettingsPage(ctk.CTkScrollableFrame):
                 generation, label, "ai", key
             )
 
+        assessment = self.create_section(
+            "AI Assessment Parameters", red
+        )
+
+        self.create_field(
+            assessment, "Assessment token limit",
+            "ai", "assessment_token_limit"
+        )
+        self.create_field(
+            assessment, "Assessment temperature",
+            "ai", "assessment_temperature"
+        )
+
         scanner = self.create_section(
-            "Scanner Configuration"
+            "Scanner Configuration", red
         )
 
         self.create_field(
@@ -632,7 +691,7 @@ class SettingsPage(ctk.CTkScrollableFrame):
         )
 
         security = self.create_section(
-            "Security and Authorization"
+            "Security and Authorization", general
         )
 
         self.create_field(
@@ -662,9 +721,51 @@ class SettingsPage(ctk.CTkScrollableFrame):
             pady=(5, 15)
         )
 
-        controls = self.create_section(
-            "Configuration Management"
+        red_scope = self.create_section(
+            "Assessment Authorization", red
         )
+        ctk.CTkButton(
+            red_scope,
+            text="Open Shared Authorization Settings",
+            command=lambda: self.select_settings_tab("General")
+        ).pack(fill="x", padx=15, pady=(5, 15))
+
+        blue_capture = self.create_section(
+            "Packet Capture and Analysis", blue
+        )
+        ctk.CTkLabel(
+            blue_capture,
+            text=(
+                "Capture parameters are selected per investigation "
+                "in the Blue Team workspace."
+            ),
+            wraplength=450,
+            justify="left"
+        ).pack(anchor="w", padx=15, pady=(5, 15))
+
+        purple_correlation = self.create_section(
+            "Evidence Correlation", purple
+        )
+        ctk.CTkLabel(
+            purple_correlation,
+            text=(
+                "Assessment and packet evidence are selected "
+                "in the Purple Team workspace."
+            ),
+            wraplength=450,
+            justify="left"
+        ).pack(anchor="w", padx=15, pady=(5, 15))
+
+        controls = self.create_section(
+            "Shared Configuration Management"
+        )
+        ctk.CTkLabel(
+            controls,
+            text="Validate and save changes across all settings tabs.",
+            text_color="gray",
+            wraplength=450,
+            justify="left"
+        ).pack(anchor="w", padx=15, pady=(0, 10))
 
         self.validate_button = ctk.CTkButton(
             controls,

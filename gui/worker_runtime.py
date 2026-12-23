@@ -22,7 +22,7 @@ class WorkerEventSink:
 
         event, value = item
 
-        if event in ("finished", "chat_finished", "traffic_finished", "purple_finished", "live_finished"):
+        if event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
             return value is None
 
         if event == "agent_action":
@@ -91,6 +91,7 @@ class WorkerRuntime:
             Operation.CHATTING,
             Operation.SELECTING,
             Operation.TRAFFIC_ANALYSIS,
+            Operation.PACKET_EXPLORATION,
             Operation.PURPLE_CORRELATION,
             Operation.LIVE_CAPTURE
         ):
@@ -162,7 +163,7 @@ class WorkerRuntime:
 
             action = None
 
-            if event in ("finished", "chat_finished", "traffic_finished", "purple_finished", "live_finished"):
+            if event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
 
                 with self._lock:
 

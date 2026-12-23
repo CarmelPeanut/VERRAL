@@ -1255,3 +1255,42 @@ This release remains focused on lightweight,
 accessible cybersecurity investigation and education.
 
 **Less navigation, more investigation.**
+
+## Release 1.1.2 — Enhanced Blue Team Investigation
+
+VERRAL expands its Blue Team investigation workspace while
+maintaining its philosophy of less navigation, more investigation.
+
+### New capabilities
+
+- Team-specific settings and workspace shortcuts.
+- Integrated TShark Packet Explorer for offline PCAP and PCAPNG evidence.
+- Packet inspection, protocol filtering and search.
+- Advanced endpoint, port, length and time filtering.
+- Protocol, endpoint, conversation and timeline statistics.
+- Selected packet evidence export with SHA-256 attribution.
+- Evidence handoff to Purple Team correlation.
+- AI-assisted interpretation through the educational Tutor workspace.
+- Preservation of original raw capture evidence.
+
+### Verification
+
+- 1,714 development regression tests passed.
+- Graphical workflow smoke tests passed.
+- Local Ollama response delivery verified.
+- Nine synthetic offline performance benchmark runs passed.
+
+### Performance baseline
+
+On the tested Linux virtual machine with four logical CPUs,
+5,000 synthetic DNS packets were analyzed in an average of
+0.444 seconds.
+
+Average throughput was approximately 11,369 packets per second.
+Python peak memory was 26 MiB and child-process peak memory
+was 163.4 MiB.
+
+These controlled measurements exclude GUI and AI inference
+overhead and are not representative of every capture workload.
+
+Automate. Investigate. Educate.

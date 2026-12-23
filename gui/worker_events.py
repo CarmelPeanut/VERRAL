@@ -28,6 +28,12 @@ TRAFFIC_EVENTS = frozenset({
     "traffic_finished"
 })
 
+EXPLORER_EVENTS = frozenset({
+    "explorer_result",
+    "explorer_error",
+    "explorer_finished"
+})
+
 PURPLE_EVENTS = frozenset({
     "purple_result",
     "purple_error",
@@ -45,6 +51,7 @@ ALLOWED_EVENTS = {
     Operation.CHATTING: CHAT_EVENTS,
     Operation.SELECTING: SELECTION_EVENTS,
     Operation.TRAFFIC_ANALYSIS: TRAFFIC_EVENTS,
+    Operation.PACKET_EXPLORATION: EXPLORER_EVENTS,
     Operation.PURPLE_CORRELATION: PURPLE_EVENTS,
     Operation.LIVE_CAPTURE: LIVE_EVENTS
 }
@@ -53,6 +60,7 @@ TERMINAL_EVENTS = frozenset({
     "finished",
     "chat_finished",
     "traffic_finished",
+    "explorer_finished",
     "purple_finished",
     "live_finished",
     "agent_action"
@@ -90,7 +98,7 @@ class WorkerEvents:
         if event not in ALLOWED_EVENTS.get(operation, ()):
             return False
 
-        if event in ("finished", "chat_finished", "traffic_finished", "purple_finished", "live_finished"):
+        if event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
 
             if value is not None:
                 return False
@@ -129,7 +137,7 @@ class WorkerEvents:
         ):
             return False
 
-        if item.event in ("finished", "chat_finished", "traffic_finished", "purple_finished", "live_finished"):
+        if item.event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
             return item.value is None
 
         return type(item.value) is str

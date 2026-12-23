@@ -11,6 +11,7 @@ class Operation(str, Enum):
     AUTHORIZING = "authorizing"
     SCANNING = "scanning"
     TRAFFIC_ANALYSIS = "traffic_analysis"
+    PACKET_EXPLORATION = "packet_exploration"
     PURPLE_CORRELATION = "purple_correlation"
     LIVE_CAPTURE = "live_capture"
     CHATTING = "chatting"
@@ -22,6 +23,7 @@ class Operation(str, Enum):
 STARTABLE = frozenset({
     Operation.AUTHORIZING,
     Operation.TRAFFIC_ANALYSIS,
+    Operation.PACKET_EXPLORATION,
     Operation.PURPLE_CORRELATION,
     Operation.LIVE_CAPTURE,
     Operation.CHATTING,
@@ -142,6 +144,7 @@ class OperationState:
                 Operation.AUTHORIZING,
                 Operation.SCANNING,
                 Operation.TRAFFIC_ANALYSIS,
+                Operation.PACKET_EXPLORATION,
                 Operation.PURPLE_CORRELATION,
                 Operation.LIVE_CAPTURE,
                 Operation.CLOSING

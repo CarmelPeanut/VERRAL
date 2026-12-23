@@ -44,3 +44,34 @@ def transfer_selected_capture(window, *, busy):
 
     window.traffic_tabs.set("Evidence Correlation")
     return True
+
+
+def transfer_explorer_capture(window, *, busy):
+    if busy:
+        return False
+
+    from hashlib import sha256
+    from tools.packet_explorer import read_evidence
+
+    page = window.explorer_page
+
+    if page.result is None or not page.capture_path:
+        page.show_error("Explore a capture first.")
+        return False
+
+    try:
+        _, content = read_evidence(page.capture_path)
+
+        if sha256(content).hexdigest() != page.result["capture_sha256"]:
+            raise ValueError("Capture changed after exploration")
+
+    except (OSError, ValueError) as error:
+        page.show_error(str(error))
+        return False
+
+    if not remember_capture(window, page.capture_path):
+        return False
+
+    window.traffic_tabs.set("Evidence Correlation")
+
+    return True

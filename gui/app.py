@@ -27,6 +27,8 @@ from tools.activity_statistics import calculate_statistics
 from gui.settings_page import SettingsPage
 from gui.traffic_analysis_page import TrafficAnalysisPage
 from gui.traffic_worker import execute_traffic
+from gui.packet_explorer_page import PacketExplorerPage
+from gui.packet_explorer_worker import execute_packet_explorer
 from gui.purple_worker import execute_purple
 from gui.live_capture_page import LiveCapturePage
 from gui.quick_authorization_panel import QuickAuthorizationPanel
@@ -40,6 +42,7 @@ from gui.evidence_handoff import (
 )
 from tools.purple_report_view import render_purple_markdown
 from tools.traffic_report_view import render_traffic_markdown
+from tools.packet_explorer_report_view import render_packet_explorer_markdown
 from config.assessment_context import create_assessment_context
 from tools.assessment_logger import log_assessment_event
 from agent.assessment_runner import critical_audit
@@ -114,6 +117,9 @@ class PentesterGUI(ctk.CTk):
         self.current_page = "Dashboard"
         self._traffic_result = None
         self._traffic_error = None
+        self._explorer_result = None
+        self._explorer_error = None
+        self._explorer_capture = None
         self._purple_result = None
         self._purple_error = None
         self._live_result = None
@@ -257,6 +263,8 @@ class PentesterGUI(ctk.CTk):
 
     def show_traffic(self):
 
+        self.mount_team_settings_shortcut("Blue Team")
+
         self.traffic_tabs = ctk.CTkTabview(self.content)
 
         self.traffic_tabs.pack(
@@ -266,6 +274,21 @@ class PentesterGUI(ctk.CTk):
 
         offline = self.traffic_tabs.add("Offline Analysis")
         live = self.traffic_tabs.add("Live Capture")
+        explorer = self.traffic_tabs.add("Packet Explorer")
+
+        self.explorer_page = PacketExplorerPage(
+            explorer,
+            self.launch_packet_explorer,
+            self.select_explorer_capture
+        )
+        self.explorer_page.pack(fill="both", expand=True)
+
+        if self._explorer_capture is not None:
+            self.explorer_page.set_capture(
+                self._explorer_capture, notify=False
+            )
+
+        self.refresh_explorer()
 
         mount_guidance(offline, "blue")
 
@@ -324,8 +347,109 @@ class PentesterGUI(ctk.CTk):
             )
         ).pack(side="left", padx=(12, 0))
 
+        ctk.CTkButton(
+            self.traffic_page.controls,
+            text="Explore Packets",
+            command=self.open_selected_capture_in_explorer
+        ).pack(side="left", padx=(12, 0))
+
         self.refresh_purple()
 
+
+    def select_explorer_capture(self, filename):
+        self._explorer_capture = filename
+        self._explorer_result = None
+        self._explorer_error = None
+
+    def open_selected_capture_in_explorer(self):
+        if any(protected_flags(self)):
+            return False
+
+        filename = self.traffic_page.capture_path
+
+        if not filename:
+            self.traffic_page.show_error("Select a capture first.")
+            return False
+
+        self.explorer_page.set_capture(filename)
+        self.traffic_tabs.set("Packet Explorer")
+        return True
+
+    def launch_packet_explorer(self, filename, *, authorized=False):
+        if authorized is not True:
+            raise PermissionError("Capture exploration authorization required")
+
+        if any(protected_flags(self)):
+            raise RuntimeError("Application is busy")
+
+        self.launch_worker(
+            Operation.PACKET_EXPLORATION,
+            target=execute_packet_explorer,
+            args=(self.events, filename, True)
+        )
+
+        self.select_explorer_capture(filename)
+        remember_capture(self, filename)
+
+        return True
+
+    def _apply_explorer_event(self, event, value):
+        if event == "explorer_result":
+            try:
+                result = json.loads(value)
+
+                if (
+                    not isinstance(result, dict)
+                    or not isinstance(result.get("packets"), list)
+                    or result.get("packet_count") != len(result["packets"])
+                    or not isinstance(result.get("capture_name"), str)
+                    or type(result.get("truncated")) is not bool
+                ):
+                    raise ValueError("Invalid explorer result")
+
+                self._explorer_result = result
+                self._explorer_error = None
+
+            except (TypeError, ValueError):
+                self._explorer_result = None
+                self._explorer_error = "Invalid explorer result"
+
+        elif event == "explorer_error":
+            self._explorer_result = None
+            self._explorer_error = value
+
+        elif event == "explorer_finished":
+            if self._explorer_result is None and self._explorer_error is None:
+                self._explorer_error = "Explorer completed without a result"
+
+    def refresh_explorer(self):
+        if self.current_page != "Blue Team":
+            return
+
+        page = self.explorer_page
+
+        if any(protected_flags(self)):
+            page.set_busy(True)
+
+            if self._operation_state.state is not Operation.PACKET_EXPLORATION:
+                page.status.configure(
+                    text="Another application operation is active"
+                )
+
+            return
+
+        if self._explorer_error is not None:
+            page.show_error(self._explorer_error)
+
+        elif self._explorer_result is not None:
+            page.show_result(self._explorer_result)
+
+        else:
+            page.set_busy(False)
+            page.status.configure(
+                text="Ready — offline investigation",
+                text_color="gray"
+            )
 
     def launch_traffic(self, filename, *, authorized=False):
 
@@ -419,6 +543,8 @@ class PentesterGUI(ctk.CTk):
 
 
     def show_purple(self):
+
+        self.mount_team_settings_shortcut("Purple Team")
 
         mount_guidance(self.content, "purple")
 
@@ -646,6 +772,27 @@ class PentesterGUI(ctk.CTk):
             )
 
 
+    def open_team_settings(self, team):
+        if team not in ("Red Team", "Blue Team", "Purple Team"):
+            raise ValueError("Invalid team")
+
+        self.show_page("Settings")
+
+        if self.current_page != "Settings":
+            return False
+
+        self.settings_page.select_settings_tab(team)
+        return True
+
+    def mount_team_settings_shortcut(self, team):
+        ctk.CTkButton(
+            self.content,
+            text=f"{team} Settings",
+            width=155,
+            height=30,
+            command=lambda: self.open_team_settings(team)
+        ).pack(anchor="e", padx=15, pady=(0, 8))
+
     def show_settings(self):
 
         self.settings_page = SettingsPage(
@@ -679,6 +826,8 @@ class PentesterGUI(ctk.CTk):
         ).pack(anchor="w", padx=20, pady=(0, 10))
 
     def show_scanner(self):
+
+        self.mount_team_settings_shortcut("Red Team")
 
         mount_guidance(self.content, "red")
 
@@ -1142,6 +1291,14 @@ class PentesterGUI(ctk.CTk):
     def _apply_worker_event(self, event, value):
 
         if event in (
+            "explorer_result",
+            "explorer_error",
+            "explorer_finished",
+        ):
+            self._apply_explorer_event(event, value)
+            return
+
+        if event in (
             "traffic_result",
             "traffic_error",
             "traffic_finished",
@@ -1228,6 +1385,9 @@ class PentesterGUI(ctk.CTk):
                 elif self.current_page == "Blue Team":
                     self.refresh_traffic()
                     self.refresh_live_capture()
+
+                    if hasattr(self, "explorer_page"):
+                        self.refresh_explorer()
 
                 elif self.current_page == "Purple Team":
                     self.refresh_purple()
@@ -2163,7 +2323,7 @@ class PentesterGUI(ctk.CTk):
         self.report_files = {
             file.name: file
             for file in sorted(
-                (list(report_dir.glob("assessment_*.md")) + list(report_dir.glob("traffic_*.json")) + list(report_dir.glob("purple_*.json"))),
+                (list(report_dir.glob("assessment_*.md")) + list(report_dir.glob("traffic_*.json")) + list(report_dir.glob("purple_*.json")) + list(report_dir.glob("packet_explorer_*.json"))),
                 reverse=True
             )
         }
@@ -2253,6 +2413,13 @@ class PentesterGUI(ctk.CTk):
                 and self.report_format.get() != "JSON"
             ):
                 content = render_purple_markdown(content)
+
+            elif (
+                file.name.startswith("packet_explorer_")
+                and file.suffix == ".json"
+                and self.report_format.get() != "JSON"
+            ):
+                content = render_packet_explorer_markdown(content)
 
 
         except Exception as error:
