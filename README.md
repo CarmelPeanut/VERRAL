@@ -1,3 +1,179 @@
+# VERRAL — AI Architecture and Development Roadmap Update
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Intelligence guided by evidence, integrity, and accountability.*
+
+**Creator:** Chris Connell  
+**Current public release:** v1.2.1  
+**Roadmap updated:** December 23, 2026
+
+[Download VERRAL v1.2.1](https://github.com/CarmelPeanut/VERRAL/releases/tag/v1.2.1)
+
+## Strategic Development Update
+
+Following the release of VERRAL v1.2.1, development will focus on improving the framework's artificial intelligence architecture, conversational experience, persistent memory, model flexibility, and computational efficiency.
+
+To distribute the development workload and preserve established functionality, these improvements will be implemented across two releases before the transition to Version 2.0.
+
+## Updated Release Roadmap
+
+| Version | Development focus | Status |
+| --- | --- | --- |
+| v1.0.0 | Initial Purple Team Framework | Released |
+| v1.1.0 | Enhanced Investigative Workflows | Released |
+| v1.1.1 | Guided Investigation and Education | Released |
+| v1.2.1 | Environment Flexibility and Workflow Optimization | Released |
+| v1.2.2 | AI Interaction and Persistent Memory | Planned |
+| v1.2.3 | AI Flexibility and Optimization | Planned |
+| v2.0 | Expanded Investigative Intelligence | Planned |
+| v2.1 | Defensive Intelligence and Supervised Autonomy | Planned |
+| Future releases | Advanced correlation, benchmarking, scalability, and interface modernization | Planned |
+
+## v1.2.2 — AI Interaction and Persistent Memory
+
+**Development objective: Improve the AI experience.**
+
+Version 1.2.2 will establish three specialized AI workspaces within VERRAL, each possessing independent conversational context and persistent memory.
+
+### Independent AI Workspaces
+
+| Workspace | Primary function |
+| --- | --- |
+| Chat | General conversation, cybersecurity research, and analytical discussion |
+| Agent | Investigation planning, evidence interpretation, and authorized investigative assistance |
+| Tutor | Cybersecurity education, guided learning, and personalized instruction |
+
+### Proposed Persistent Memory Capabilities
+
+- Three independent conversation histories.
+- Persistent memory across application restarts.
+- Automatic conversation saving and restoration.
+- Workspace-specific AI instructions.
+- Independent context management.
+- Individual memory deletion and export controls.
+- Local database storage, with SQLite as the proposed technology.
+- Preservation of existing conversation history during migration.
+- Clear separation of conversational, investigative, and educational context.
+
+Each workspace will maintain its own identity and purpose while remaining compatible with a shared AI inference engine.
+
+Historical investigative observations will remain distinguishable from current verified evidence.
+
+### Conversational Interface Improvements
+
+Version 1.2.2 will introduce a continuous, scrollable conversation experience rather than displaying AI responses as individual output dumps.
+
+Proposed functionality includes:
+
+- Continuous multi-message conversations.
+- Scrollable conversation history.
+- Incremental AI response streaming.
+- Automatic scrolling during response generation.
+- Manual navigation through previous messages.
+- Automatic scrolling that pauses when reviewing earlier messages.
+- Clear identification of user and AI messages.
+- Visible active workspace indicators.
+- Response generation cancellation.
+- Configurable response timeouts.
+- Preservation of conversation state when switching workspaces.
+- Responsive graphical interface during AI inference.
+
+The objective is to establish an intuitive AI interaction experience while preserving VERRAL's existing graphical interface and investigative functionality.
+
+## v1.2.3 — AI Flexibility and Optimization
+
+**Development objective: Expand AI compatibility and efficiency.**
+
+Version 1.2.3 will build upon the persistent AI infrastructure established in Version 1.2.2.
+
+The release will focus on making VERRAL model-agnostic rather than permanently dependent on a single language model or AI provider.
+
+### Proposed Capabilities
+
+- Provider-independent AI architecture.
+- Modular AI provider adapters.
+- Selectable compatible language models.
+- AI model discovery and configuration.
+- Model-independent persistent memory.
+- Configurable hardware performance profiles.
+- Advanced context management.
+- Long-term conversation summarization.
+- Relevant historical memory retrieval.
+- Optional, explicitly selected cross-workspace context sharing.
+- AI inference optimization.
+- Improved error handling and connection management.
+- AI response performance measurements.
+- CPU and memory utilization evaluation.
+
+### AI Provider Philosophy
+
+Ollama will remain the default AI inference provider, with local processing preferred.
+
+The architecture will support future integration of alternative local and cloud-based AI providers through modular adapters.
+
+Cloud-based AI services will be explicitly optional, with transparent data-sharing choices and secure credential management.
+
+Changing AI models or providers should not erase stored conversation histories.
+
+VERRAL's investigative policies, authorization mechanisms, and audit infrastructure will remain independent of the selected AI provider.
+
+### Proposed Hardware Performance Profiles
+
+| Profile | Intended purpose |
+| --- | --- |
+| Economy | Operation on systems with limited computing resources |
+| Balanced | General-purpose AI interaction and investigation |
+| Performance | Expanded AI context and processing on more capable systems |
+
+Profile configurations will be established through practical testing rather than predetermined resource restrictions.
+
+## Proposed AI Architecture
+
+```text
+                  VERRAL AI INTERFACE
+                          |
+          +---------------+---------------+
+          |               |               |
+         CHAT           AGENT           TUTOR
+          |               |               |
+     Independent     Independent     Independent
+        Memory          Memory          Memory
+          |               |               |
+          +---------------+---------------+
+                          |
+                Context Management
+                          |
+                 AI Provider Adapter
+                          |
+          +---------------+---------------+
+          |               |               |
+       Ollama        Other Local      Optional Cloud
+       Default          Models         AI Providers
+```
+
+This architecture is intended to support specialized AI behavior without requiring three separate language models to operate simultaneously.
+
+## v2.0 — Expanded Investigative Intelligence
+
+Following completion of the AI architecture improvements, Version 2.0 will focus on expanding VERRAL's investigative capabilities.
+
+Proposed priorities include:
+
+- CVE and vulnerability intelligence integration.
+- Vulnerability intelligence correlation.
+- Remediation-oriented recommendations.
+- Passive Open-Source Intelligence (OSINT).
+- Modular web crawler integration.
+- Authorized web resource discovery.
+- Expanded evidence collection.
+- Enhanced cross-tool evidence correlation.
+- Intelligence-enriched investigative reporting.
+
+## v2.1 — Defensive Intelligence and Supervised Autonomy
+
+Version 2.1 will expand defensive investigative capabilities while introducing increasingly sophisticated AI-assisted investigative coordination
+
 # VERRAL v1.2.1
 
 ## Environment Flexibility and Workflow Optimization
