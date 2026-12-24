@@ -1,3 +1,59 @@
+# VERRAL v1.2.2
+
+## AI Architecture and Persistent Memory
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+**Automate. Investigate. Educate.**
+
+VERRAL 1.2.2 introduces independent, persistent AI workspaces
+designed to support continuous investigation and learning.
+
+### New capabilities
+
+- Independent Chat, Agent and Tutor conversations.
+- Local SQLite conversation storage.
+- Automatic conversation restoration across application restarts.
+- Incremental AI response streaming.
+- Responsive, scrollable conversation transcripts.
+- Stop Generation with elapsed generation status.
+- Preservation of interrupted questions and partial responses.
+- Independent conversation clearing and JSON exports.
+- Concise response instructions with examples when useful or requested.
+
+### Privacy and reliability
+
+Conversation memory is stored locally. Exported conversations may
+contain private information and should be handled accordingly.
+
+Interrupted responses remain visible but are excluded from automatic
+model context. Stopping generation is cooperative and may wait for
+the next server response or network timeout.
+
+Existing mixed-mode legacy conversation files are preserved but are
+not automatically imported.
+
+### Release verification
+
+Development regression tests, graphical streaming tests, real Ollama
+interaction, source integrity verification and Windows backup
+verification were completed.
+
+### Next release: v1.2.3
+
+Planned improvements include configurable AI models, provider
+flexibility, hardware profiles and performance optimization.
+
+**Less navigation. More investigation.**
+
+Created by Chris Connell.
+
+Licensed under GNU GPL v3.
+
+---
+
+## Previous release and historical documentation
+
 # VERRAL — AI Architecture and Development Roadmap Update
 
 **Verifiable Evidence Review, Reporting and Audit Logs**

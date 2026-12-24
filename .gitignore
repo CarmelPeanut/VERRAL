@@ -48,3 +48,16 @@ memory/
 scans/
 
 *.log
+
+# Private AI conversation storage and exports
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
+*.jsonl
+memory/
+conversations/
+exports/
+VERRAL-Chat-*.json
+VERRAL-Agent-*.json
+VERRAL-Tutor-*.json

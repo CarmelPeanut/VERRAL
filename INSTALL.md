@@ -1,4 +1,4 @@
-# Installing VERRAL 1.2.1
+# Installing VERRAL 1.2.2
 
 ## Requirements
 
@@ -11,7 +11,7 @@
 - Wireshark for graphical packet viewing
 - Ollama with the qwen2.5:3b model for AI features
 
-The verified v1.2.1 deployment uses a Linux virtual
+The verified v1.2.2 deployment uses a Linux virtual
 machine and a Windows Ollama host.
 
 ## Python environment
@@ -33,7 +33,7 @@ valid settings.
 
 ## Ollama connection
 
-The verified v1.2.1 configuration expects Ollama at:
+The verified v1.2.2 configuration expects Ollama at:
 
     http://192.168.56.1:11434
 
@@ -82,3 +82,12 @@ traffic visible to the selected local interface.
 
 If Ollama is unavailable, assessment evidence can still
 be collected and retained without AI analysis.
+
+
+## AI conversation storage
+
+VERRAL maintains separate local conversation histories for Chat,
+Agent and Tutor. Interrupted responses are retained.
+
+Use Export in the AI workspace to save an individual conversation.
+Keep exported conversations and SQLite databases private.

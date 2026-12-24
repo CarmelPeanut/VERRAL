@@ -18,6 +18,11 @@ CHAT_EVENTS = frozenset({
     "chat_finished"
 })
 
+CHAT_STREAM_EVENTS = CHAT_EVENTS | {
+    "chat_chunk",
+    "chat_cancelled"
+}
+
 SELECTION_EVENTS = CHAT_EVENTS | {
     "agent_action"
 }
@@ -48,7 +53,7 @@ LIVE_EVENTS = frozenset({
 
 ALLOWED_EVENTS = {
     Operation.SCANNING: SCAN_EVENTS,
-    Operation.CHATTING: CHAT_EVENTS,
+    Operation.CHATTING: CHAT_STREAM_EVENTS,
     Operation.SELECTING: SELECTION_EVENTS,
     Operation.TRAFFIC_ANALYSIS: TRAFFIC_EVENTS,
     Operation.PACKET_EXPLORATION: EXPLORER_EVENTS,

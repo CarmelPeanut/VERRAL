@@ -1,7 +1,7 @@
 """Central application identity and release information."""
 
 APP_NAME = "VERRAL"
-VERSION = "1.2.1"
+VERSION = "1.2.2"
 CREATOR = "Chris Connell"
 
 DESCRIPTION = (

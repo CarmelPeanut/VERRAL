@@ -1403,17 +1403,62 @@ class PentesterGUI(ctk.CTk):
                     f"Action failed: {error}"
                 )
 
+        elif event == "chat_chunk":
+            self._chat_stream_text = (
+                getattr(self, "_chat_stream_text", "") + value
+            )
+
+        elif event == "chat_cancelled":
+            from agent.conversation_workspace import (
+                mark_interrupted_turn,
+                render_message
+            )
+
+            response = mark_interrupted_turn(
+                self.chat_messages, value
+            )
+
+            self._chat_stream_text = ""
+
+            self.chat_output += render_message(
+                getattr(self, "agent_mode", "Chat"),
+                response
+            )
+
+            self.save_memory()
+
         elif event == "chat_response":
+
+            self._chat_stream_text = ""
 
             self.chat_messages.append({
                 "role": "assistant",
                 "content": value
             })
 
-            self.chat_output += f"Qwen:\n{value}\n\n"
+            from agent.conversation_workspace import assistant_label
+
+            speaker = assistant_label(getattr(self, "agent_mode", "Chat"))
+            self.chat_output += f"{speaker}:\n{value}\n\n"
             self.save_memory()
 
         elif event == "chat_error":
+
+            partial = getattr(self, "_chat_stream_text", "")
+
+            if partial:
+                from agent.conversation_workspace import assistant_label
+
+                speaker = assistant_label(
+                    getattr(self, "agent_mode", "Chat")
+                )
+
+                self.chat_output += (
+                    f"{speaker}:\n{partial}\n"
+                    "[Incomplete response not saved.]\n\n"
+                )
+
+            self._chat_stream_text = ""
 
             self.chat_output += f"ERROR: {value}\n\n"
 
@@ -1421,6 +1466,10 @@ class PentesterGUI(ctk.CTk):
                 self.chat_messages.pop()
 
         elif event == "chat_finished":
+
+            self._chat_cancel_event = None
+            self._chat_generation_started = None
+            self._chat_stream_text = ""
 
             self.chat_busy = False
 
@@ -1453,6 +1502,8 @@ class PentesterGUI(ctk.CTk):
 
                 elif self.current_page == "Purple Team":
                     self.refresh_purple()
+            elif self.current_page == "AI Chat" and self.chat_busy:
+                self.refresh_chat()
 
         except Exception as error:
             print(
@@ -1520,7 +1571,6 @@ class PentesterGUI(ctk.CTk):
             )
 
     def change_mode(self, mode):
-
         if any(protected_flags(self)):
             self.mode_selector.set(self.agent_mode)
             return
@@ -1529,8 +1579,42 @@ class PentesterGUI(ctk.CTk):
             self.mode_selector.set(self.agent_mode)
             return
 
-        if mode in ("Chat", "Agent", "Tutor"):
-            self.agent_mode = mode
+        if mode not in ("Chat", "Agent", "Tutor"):
+            self.mode_selector.set(self.agent_mode)
+            return
+
+        if mode == self.agent_mode:
+            return
+
+        previous = self.agent_mode
+
+        entry = None
+        draft = ""
+
+        if getattr(self, "current_page", None) == "AI Chat":
+            entry = getattr(self, "chat_entry", None)
+
+            if entry is not None:
+                draft = entry.get()
+
+        if not self.save_memory():
+            self.mode_selector.set(previous)
+            return
+
+        if not self.load_memory(mode):
+            self.mode_selector.set(previous)
+            return
+
+        drafts = getattr(self, "_conversation_drafts", {})
+        drafts[previous] = draft
+        self._conversation_drafts = drafts
+
+        if entry is not None:
+            entry.delete(0, "end")
+            entry.insert(0, drafts.get(mode, ""))
+
+        self.mode_selector.set(self.agent_mode)
+        self.refresh_chat()
 
     def show_chat(self):
 
@@ -1614,6 +1698,28 @@ class PentesterGUI(ctk.CTk):
             padx=5
         )
 
+        self.stop_button = ctk.CTkButton(
+            input_frame,
+            text="Stop Generation",
+            width=130,
+            height=45,
+            fg_color="#995555",
+            command=self.stop_generation,
+            state="disabled"
+        )
+
+        self.stop_button.pack(side="left", padx=5)
+
+        self.export_button = ctk.CTkButton(
+            input_frame,
+            text="Export",
+            width=85,
+            height=45,
+            command=self.export_current_conversation
+        )
+
+        self.export_button.pack(side="left", padx=5)
+
         self.clear_button = ctk.CTkButton(
             input_frame,
             text="Clear",
@@ -1629,28 +1735,183 @@ class PentesterGUI(ctk.CTk):
         )
 
         self.refresh_chat()
+    def export_current_conversation(self):
+        from datetime import datetime
+        from tkinter import filedialog
+        from gui.operation_guard import protected_flags
+        from agent.conversation_export import export_conversation
+
+        if self.chat_busy or any(protected_flags(self)):
+            return False
+
+        if not getattr(self, "_conversation_memory_ready", False):
+            messagebox.showerror(
+                "Export Conversation",
+                "Conversation memory is unavailable."
+            )
+            return False
+
+        if len(self.chat_messages) <= 1:
+            messagebox.showinfo(
+                "Export Conversation",
+                "This workspace has no conversation to export."
+            )
+            return False
+
+        if not self.save_memory():
+            return False
+
+        mode = self.agent_mode
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+
+        filename = filedialog.asksaveasfilename(
+            parent=self,
+            title=f"Export {mode} Conversation",
+            initialfile=f"VERRAL-{mode}-{timestamp}.json",
+            defaultextension=".json",
+            filetypes=[("JSON conversation", "*.json")]
+        )
+
+        if not filename:
+            return False
+
+        try:
+            destination = export_conversation(
+                self._conversation_store,
+                mode,
+                filename
+            )
+
+        except FileExistsError:
+            messagebox.showerror(
+                "Export Conversation",
+                "Choose a new filename. Existing files are preserved."
+            )
+            return False
+
+        except (OSError, ValueError) as error:
+            messagebox.showerror(
+                "Export Conversation",
+                f"Export failed: {type(error).__name__}"
+            )
+            return False
+
+        messagebox.showinfo(
+            "Export Conversation",
+            f"{mode} conversation exported successfully."
+        )
+
+        return True
+
+    def stop_generation(self):
+        cancel = getattr(self, "_chat_cancel_event", None)
+
+        if (
+            not self.chat_busy
+            or self.agent_mode not in ("Chat", "Tutor")
+            or cancel is None
+            or cancel.is_set()
+        ):
+            return False
+
+        cancel.set()
+        self.refresh_chat()
+
+        return True
+
+
     def refresh_chat(self):
+        from time import monotonic
+        from agent.conversation_workspace import assistant_label
 
         if self.current_page != "AI Chat":
             return
 
-        self.chat_box.configure(state="normal")
-        self.chat_box.delete("1.0", "end")
-        self.chat_box.insert("end", self.chat_output)
-        self.chat_box.see("end")
-        self.chat_box.configure(state="disabled")
+        partial = getattr(self, "_chat_stream_text", "")
+        output = self.chat_output
 
-        self.chat_status_label.configure(
-            text="Processing..." if self.chat_busy else "Ready"
+        if partial:
+            output += (
+                f"{assistant_label(self.agent_mode)}:\n{partial}"
+            )
+
+        previous = getattr(self, "_rendered_chat_text", "")
+
+        fresh = (
+            getattr(self, "_rendered_chat_widget", None) is not self.chat_box
+            or getattr(self, "_rendered_chat_mode", None) != self.agent_mode
         )
 
-        self.send_button.configure(
-            state="disabled" if self.chat_busy else "normal"
-        )
+        if fresh or output != previous:
+            try:
+                follow = fresh or self.chat_box.yview()[1] >= 0.98
+            except (TypeError, IndexError, AttributeError):
+                follow = True
 
-        self.clear_button.configure(
-            state="disabled" if self.chat_busy else "normal"
-        )
+            self.chat_box.configure(state="normal")
+
+            if not fresh and output.startswith(previous):
+                self.chat_box.insert("end", output[len(previous):])
+            else:
+                self.chat_box.delete("1.0", "end")
+                self.chat_box.insert("end", output)
+
+            if follow:
+                self.chat_box.see("end")
+
+            self.chat_box.configure(state="disabled")
+
+            self._rendered_chat_text = output
+            self._rendered_chat_widget = self.chat_box
+            self._rendered_chat_mode = self.agent_mode
+
+        cancel = getattr(self, "_chat_cancel_event", None)
+        started = getattr(self, "_chat_generation_started", None)
+
+        if not self.chat_busy:
+            status = "Ready"
+        elif cancel is not None and cancel.is_set():
+            status = "Stopping generation..."
+        elif self.agent_mode == "Agent":
+            status = "Selecting action..."
+        elif partial:
+            status = "Generating response..."
+        else:
+            status = "Waiting for model..."
+
+        if self.chat_busy and started is not None:
+            elapsed = max(0, int(monotonic() - started))
+            status += f" | {elapsed}s"
+
+        self.chat_status_label.configure(text=status)
+
+        state = "disabled" if self.chat_busy else "normal"
+
+        self.send_button.configure(state=state)
+        self.clear_button.configure(state=state)
+
+        stop_button = getattr(self, "stop_button", None)
+
+        if stop_button is not None:
+            can_stop = (
+                self.chat_busy
+                and self.agent_mode in ("Chat", "Tutor")
+                and cancel is not None
+                and not cancel.is_set()
+            )
+
+            stop_button.configure(
+                state="normal" if can_stop else "disabled"
+            )
+
+        if hasattr(self, "export_button"):
+            self.export_button.configure(
+                state="disabled" if (
+                    self.chat_busy or not getattr(
+                        self, "_conversation_memory_ready", False
+                    )
+                ) else "normal"
+            )
 
     @block_during_operation
     def send_message(self):
@@ -1679,6 +1940,15 @@ class PentesterGUI(ctk.CTk):
             "content": message
         })
 
+        from threading import Event
+        from time import monotonic
+
+        self._chat_stream_text = ""
+        self._chat_generation_started = monotonic()
+        self._chat_cancel_event = (
+            None if self.agent_mode == "Agent" else Event()
+        )
+
         self.chat_busy = True
 
         try:
@@ -1701,6 +1971,9 @@ class PentesterGUI(ctk.CTk):
 
         except Exception as error:
 
+            self._chat_cancel_event = None
+            self._chat_generation_started = None
+            self._chat_stream_text = ""
             self.chat_busy = False
 
             if (
@@ -1783,103 +2056,83 @@ class PentesterGUI(ctk.CTk):
 
 
     def run_chat(self):
+        from agent.cybersecurity_tutor import build_tutor_messages
+        from agent.ollama_stream import stream_chat
+        from requests.exceptions import Timeout, ConnectionError, HTTPError
 
-        print("[DEBUG] Starting normal chat request", flush=True)
+        mode = getattr(self, "agent_mode", "Chat")
+        cancel = getattr(self, "_chat_cancel_event", None)
+        received = []
+
+        def publish_chunk(text):
+            received.append(text)
+            self.events.put(("chat_chunk", text))
 
         try:
+            from agent.conversation_workspace import model_context
 
-            from agent.cybersecurity_tutor import build_tutor_messages
-            messages = self.chat_messages[:1] + self.chat_messages[1:][-MAX_HISTORY:]
+            context = model_context(self.chat_messages)
 
-            if getattr(self, "agent_mode", "Chat") == "Tutor":
+            messages = context[:1] + context[1:][-MAX_HISTORY:]
+
+            if mode == "Tutor":
                 messages = build_tutor_messages(messages)
 
-            response = requests.post(
-                OLLAMA_URL,
-                json={
-                    "model": MODEL,
-                    "messages": (
-                        messages
-                    ),
-                    "stream": False,
-                    "options": {
-                        "temperature": 0.3,
-                        "num_predict": (
-                            1536 if getattr(self, "agent_mode", "Chat") == "Tutor"
-                            else 512
-                        )
-                    }
-                },
-                timeout=(10, 300)
+            messages[0]["content"] += (
+                "\\n\\nAnswer the question directly. "
+                "Prefer concise, complete explanations. "
+                "Provide examples only when requested or "
+                "necessary for understanding."
             )
 
-            response.raise_for_status()
+            result = stream_chat(
+                OLLAMA_URL,
+                {
+                    "model": MODEL,
+                    "messages": messages,
+                    "options": {
+                        "temperature": 0.3,
+                        "num_predict": 1536 if mode == "Tutor" else 512
+                    }
+                },
+                publish_chunk,
+                cancel_event=cancel,
+                post=requests.post
+            )
 
-            data = response.json()
+            if result.cancelled:
+                self.events.put(("chat_cancelled", result.text))
+            else:
+                answer = result.text
 
-            if not isinstance(data, dict):
-                raise ValueError("Invalid response structure")
+                if result.done_reason == "length":
+                    answer += (
+                        "\n\n[Response reached the generation limit. "
+                        "Ask a follow-up question for more detail.]"
+                    )
 
-            message = data.get("message")
-
-            if not isinstance(message, dict):
-                raise ValueError("Missing AI message")
-
-            answer = message.get("content")
-
-            if not isinstance(answer, str):
-                raise ValueError("Invalid AI response content")
-
-            if not answer.strip():
-                raise ValueError("Empty AI response")
-
-            if data.get("done_reason") == "length":
-
-                answer += (
-                    "\n\n[Response reached the generation limit. "
-                    "Ask a follow-up question for more detail.]"
-                )
-
-            self.events.put(("chat_response", answer))
-
-        except requests.exceptions.Timeout:
-
-            self.events.put((
-                "chat_error",
-                "Ollama request timed out. Please try again."
-            ))
-
-        except requests.exceptions.ConnectionError:
-
-            self.events.put((
-                "chat_error",
-                "Cannot connect to Ollama. "
-                "Check that the dedicated server is running."
-            ))
-
-        except requests.exceptions.HTTPError as error:
-
-            self.events.put((
-                "chat_error",
-                f"Ollama HTTP error: {error}"
-            ))
-
-        except ValueError as error:
-
-            self.events.put((
-                "chat_error",
-                f"Invalid AI response: {error}"
-            ))
+                self.events.put(("chat_response", answer))
 
         except Exception as error:
+            if cancel is not None and cancel.is_set():
+                self.events.put((
+                    "chat_cancelled", "".join(received)
+                ))
+            else:
+                if isinstance(error, Timeout):
+                    reason = "Ollama request timed out."
+                elif isinstance(error, ConnectionError):
+                    reason = "Ollama connection interrupted or unavailable."
+                elif isinstance(error, HTTPError):
+                    reason = "Ollama returned an HTTP error."
+                elif isinstance(error, ValueError):
+                    reason = f"Invalid AI response: {error}"
+                else:
+                    reason = f"AI request failed: {type(error).__name__}"
 
-            self.events.put((
-                "chat_error",
-                f"Unexpected chat error: {error}"
-            ))
+                self.events.put(("chat_error", reason))
 
         finally:
-
             self.events.put(("chat_finished", None))
 
 
@@ -1911,96 +2164,73 @@ class PentesterGUI(ctk.CTk):
         ]
 
         self.refresh_chat()
-    def load_memory(self):
+    def load_memory(self, mode=None):
+        from agent.conversation_store import ConversationStore
+        from agent.conversation_workspace import restore_workspace
 
-        if not MEMORY_FILE.exists():
-            return
+        mode = self.agent_mode if mode is None else mode
 
         try:
-            data = json.loads(
-                MEMORY_FILE.read_text(encoding="utf-8")
+            store = getattr(self, "_conversation_store", None)
+
+            if store is None:
+                store = ConversationStore(
+                    MEMORY_FILE.with_name("conversations.sqlite3")
+                )
+
+            messages, output = restore_workspace(
+                store, mode, CHAT_SYSTEM_PROMPT
             )
 
-            messages = data.get("messages", [])
-
-            if not isinstance(messages, list):
-                raise ValueError("Invalid memory format")
-
-            for message in messages:
-
-                if not isinstance(message, dict):
-                    raise ValueError("Invalid message")
-
-                if message.get("role") not in (
-                    "user", "assistant"
-                ):
-                    raise ValueError("Invalid message role")
-
-                if not isinstance(message.get("content"), str):
-                    raise ValueError("Invalid message content")
-
-            self.chat_messages = [
-                {
-                    "role": "system",
-                    "content": CHAT_SYSTEM_PROMPT
-                }
-            ] + messages
-
-            self.chat_output = ""
-
-            for message in messages:
-
-                speaker = (
-                    "You" if message["role"] == "user"
-                    else "Qwen"
-                )
-
-                self.chat_output += (
-                    f"{speaker}:\n"
-                    f"{message['content']}\n\n"
-                )
-
         except Exception as error:
-            print(f"Memory loading error: {error}")
+            print(f"Memory loading error: {type(error).__name__}")
+            messagebox.showerror(
+                "Conversation Memory",
+                "Unable to restore the selected conversation."
+            )
+            return False
+
+        self._conversation_store = store
+        self._conversation_memory_ready = True
+        self.chat_messages = messages
+        self.chat_output = output
+        self.agent_mode = mode
+        return True
     def save_memory(self):
+        from agent.conversation_workspace import persist_workspace
 
         try:
+            if not getattr(self, "_conversation_memory_ready", False):
+                raise RuntimeError("Conversation memory unavailable")
 
-            MEMORY_FILE.parent.mkdir(
-                parents=True,
-                exist_ok=True
+            persist_workspace(
+                self._conversation_store,
+                self.agent_mode,
+                self.chat_messages
             )
 
-            data = {
-                "last_updated": datetime.now(
-                    timezone.utc
-                ).isoformat(),
-                "model": MODEL,
-                "messages": self.chat_messages[1:]
-            }
-
-            temporary_file = MEMORY_FILE.with_suffix(".tmp")
-
-            temporary_file.write_text(
-                json.dumps(data, indent=4),
-                encoding="utf-8"
-            )
-
-            temporary_file.replace(MEMORY_FILE)
+            return True
 
         except Exception as error:
-            print(f"Memory saving error: {error}")
+            print(f"Memory saving error: {type(error).__name__}")
+            messagebox.showerror(
+                "Conversation Memory",
+                "Conversation could not be saved."
+            )
+            return False
 
     def delete_memory(self):
-
         try:
-            MEMORY_FILE.unlink(missing_ok=True)
+            if not getattr(self, "_conversation_memory_ready", False):
+                raise RuntimeError("Conversation memory unavailable")
+
+            self._conversation_store.clear(self.agent_mode)
             return True
 
         except Exception as error:
             messagebox.showerror(
                 "Memory Error",
-                str(error)
+                f"Unable to clear conversation: {type(error).__name__}"
             )
             return False
 

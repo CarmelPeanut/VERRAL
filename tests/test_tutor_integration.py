@@ -1,7 +1,7 @@
 import unittest
 
 from types import SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 from gui.app import PentesterGUI
 from agent.cybersecurity_tutor import TUTOR_SYSTEM_PROMPT
@@ -21,13 +21,12 @@ class TestTutorIntegration(unittest.TestCase):
             events=Mock()
         )
 
-        response = Mock()
+        response = MagicMock()
 
-        response.json.return_value = {
-            "message": {
-                "content": "An open port indicates a reachable service."
-            }
-        }
+        response.__enter__.return_value = response
+        response.iter_lines.return_value = [
+            b'{"message":{"content":"An open port indicates a reachable service."},"done":true}'
+        ]
 
         with patch(
             "gui.app.requests.post",
