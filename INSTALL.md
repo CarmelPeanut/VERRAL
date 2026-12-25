@@ -1,4 +1,4 @@
-# Installing VERRAL 1.2.3
+# Installing VERRAL 1.2.4
 
 ## Requirements
 
@@ -11,7 +11,7 @@
 - Wireshark for graphical packet viewing
 - Ollama with the qwen2.5:3b model for AI features
 
-The verified v1.2.3 deployment uses a Linux virtual
+The verified v1.2.4 deployment uses a Linux virtual
 machine and a Windows Ollama host.
 
 ## Python environment
@@ -33,7 +33,7 @@ valid settings.
 
 ## Ollama connection
 
-The verified v1.2.3 configuration expects Ollama at:
+The verified v1.2.4 configuration expects Ollama at:
 
     http://192.168.56.1:11434
 

@@ -121,14 +121,15 @@ class LiveCapturePage(ctk.CTkFrame):
             row=1, column=3, padx=10, pady=10
         )
 
-        self.permission = ctk.CTkCheckBox(
+        ctk.CTkLabel(
             self,
-            text="I authorize capture and retention of this raw packet evidence.",
-        )
-
-        self.permission.pack(
-            anchor="w", padx=20, pady=10
-        )
+            text=(
+                "Starting capture collects and retains raw packet "
+                "evidence for the selected authorized endpoint."
+            ),
+            wraplength=650,
+            justify="left"
+        ).pack(anchor="w", padx=20, pady=10)
 
         buttons = ctk.CTkFrame(
             self, fg_color="transparent"
@@ -138,7 +139,7 @@ class LiveCapturePage(ctk.CTkFrame):
 
         self.start_button = ctk.CTkButton(
             buttons,
-            text="Start Capture",
+            text="Start Capture & Save",
             command=self.submit,
         )
 
@@ -189,7 +190,6 @@ class LiveCapturePage(ctk.CTkFrame):
         if self.busy:
             return
 
-        self.permission.deselect()
 
         endpoint = self.endpoint_options.get(label)
 
@@ -274,10 +274,6 @@ class LiveCapturePage(ctk.CTkFrame):
         if self.busy:
             return
 
-        if self.permission.get() != 1:
-            self.show_error("Explicit authorization required.")
-            return
-
         try:
             port = int(self.port.get())
             duration = int(self.duration.get())
@@ -318,7 +314,6 @@ class LiveCapturePage(ctk.CTkFrame):
             return
 
         self.result = None
-        self.permission.deselect()
         self.set_busy(True)
 
 
@@ -349,7 +344,6 @@ class LiveCapturePage(ctk.CTkFrame):
             getattr(self, "packet_limit", None),
             getattr(self, "endpoint_menu", None),
             getattr(self, "endpoint_refresh", None),
-            self.permission,
             self.start_button,
         ):
             if widget is not None:

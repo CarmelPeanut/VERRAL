@@ -1,3 +1,60 @@
+# VERRAL v1.2.4
+
+## Connected Investigation and Operator Control
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+**Automate. Investigate. Educate.**
+
+### What's new
+
+- Streamlined manual assessment and evidence analysis workflows.
+- Manual Stop Scan control with managed cancellation.
+- Direct Agent commands using existing investigation tools.
+- Agent-driven Packet Explorer and offline traffic analysis.
+- Capture selection preserved across workspaces.
+- Simplified manual Live Capture.
+- Independent viewing of previously collected raw evidence.
+- Integrated Agent command instructions.
+- Existing evidence integrity checks and audit logging preserved.
+
+### Direct Agent commands
+
+- `scan selected target`
+- `explore selected capture`
+- `analyze selected capture`
+- `show my reports`
+- `show agent commands`
+
+Direct commands use existing managed operations. New network
+assessments remain within the configured authorized scope.
+
+### Release verification
+
+- 1,961 development tests passed.
+- Managed scan cancellation GUI smoke test passed.
+- Agent-driven offline TShark smoke test passed.
+- Synthetic localhost Live Capture smoke test passed.
+- Independent raw evidence access verified.
+- Previous release integrity preserved.
+
+### Known limitation
+
+Stopping an assessment during non-streaming AI analysis may
+require waiting for the pending AI request to return.
+
+### License
+
+GNU General Public License v3.0.
+
+Created by Chris Connell.
+
+**Less navigation. More investigation.**
+
+---
+
+## Previous release documentation
+
 # VERRAL v1.2.3
 
 **Verifiable Evidence Review, Reporting and Audit Logs**

@@ -8,7 +8,6 @@ def apply_capture(page, filename):
         return False
 
     page.capture_path = str(filename)
-    page.permission.deselect()
     page.update_filenames()
 
     return True

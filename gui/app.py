@@ -92,6 +92,9 @@ from gui.learning_workspace import (
 from agent.ai_provider import configured_model_label
 
 
+from tools.scan_cancellation import ScanCancellation
+
+
 class PentesterGUI(ctk.CTk):
 
     def __init__(self):
@@ -102,6 +105,7 @@ class PentesterGUI(ctk.CTk):
         self.minsize(850, 550)
 
         self.scanning = False
+        self._scan_cancellation = None
         self.chat_busy = False
         self.agent_mode = "Chat"
         self.chat_output = ""
@@ -214,6 +218,9 @@ class PentesterGUI(ctk.CTk):
         if label is not None:
             label.configure(text=model)
 
+        from gui.operator_capture import remember_active_capture
+
+        remember_active_capture(self)
         self.current_page = name
 
         for widget in self.content.winfo_children():
@@ -749,7 +756,6 @@ class PentesterGUI(ctk.CTk):
 
         self.traffic_page.capture_path = str(path)
         self.traffic_page.filename.configure(text=path.name)
-        self.traffic_page.permission.deselect()
 
         self.traffic_tabs.set("Offline Analysis")
 
@@ -894,16 +900,30 @@ class PentesterGUI(ctk.CTk):
             anchor="w", padx=25, pady=5
         )
 
+        scan_controls = ctk.CTkFrame(
+            self.content, fg_color="transparent"
+        )
+        scan_controls.pack(anchor="w", padx=25, pady=15)
+
         self.scan_button = ctk.CTkButton(
-            self.content,
+            scan_controls,
             text="Start Security Scan",
             height=40,
-            command=self.approve_scan,
+            command=lambda: self.approve_scan(operator_started=True),
             state="disabled" if self.scanning else "normal"
         )
-        self.scan_button.pack(
-            anchor="w", padx=25, pady=15
+        self.scan_button.pack(side="left", padx=(0, 10))
+
+        self.stop_scan_button = ctk.CTkButton(
+            scan_controls,
+            text="Stop Scan",
+            height=40,
+            fg_color="#993333",
+            hover_color="#772222",
+            command=self.stop_scan,
+            state="disabled"
         )
+        self.stop_scan_button.pack(side="left")
 
         self.output_box = ctk.CTkTextbox(
             self.content,
@@ -941,14 +961,50 @@ class PentesterGUI(ctk.CTk):
         self.output_box.see("end")
         self.output_box.configure(state="disabled")
 
-        self.status_label.configure(text=self.scan_status)
+        control = getattr(self, "_scan_cancellation", None)
+
+        stopping = (
+            self.scanning
+            and isinstance(control, ScanCancellation)
+            and control.event.is_set()
+        )
+
+        self.status_label.configure(
+            text="Stopping assessment..." if stopping
+            else self.scan_status
+        )
+
+        stop_button = getattr(self, "stop_scan_button", None)
+
+        if stop_button is not None:
+            stop_button.configure(
+                state="normal" if (
+                    self.scanning
+                    and isinstance(control, ScanCancellation)
+                    and control.can_cancel
+                ) else "disabled"
+            )
 
         self.scan_button.configure(
             state="disabled" if self.scanning else "normal"
         )
 
+    def stop_scan(self):
+        control = getattr(self, "_scan_cancellation", None)
+
+        if not self.scanning or not isinstance(
+            control, ScanCancellation
+        ):
+            return False
+
+        if not control.request():
+            return False
+
+        self.refresh_output()
+        return True
+
     @guarded_operation(Operation.AUTHORIZING)
-    def approve_scan(self):
+    def approve_scan(self, *, operator_started=False):
 
         if self.scanning:
 
@@ -1030,45 +1086,52 @@ class PentesterGUI(ctk.CTk):
             )
             return
 
-        scope_description = ""
+        if operator_started is not True:
+            scope_description = ""
 
-        if mode == "profile_targeted":
-            ports = ", ".join(
-                str(port) for port in context.targeted_ports
+            if mode == "profile_targeted":
+                ports = ", ".join(
+                    str(port) for port in context.targeted_ports
+                )
+
+                scope_description = (
+                    f"Profile: {context.profile_name}\n"
+                    f"Targeted TCP ports: {ports}\n\n"
+                )
+
+            approved = messagebox.askyesno(
+                "Scan Authorization",
+                "Proposed action: Nmap service discovery\n\n"
+                f"Authorized target: {context.target}\n\n"
+                + scope_description
+                + "Do you approve this scan?"
             )
 
-            scope_description = (
-                f"Profile: {context.profile_name}\n"
-                f"Targeted TCP ports: {ports}\n\n"
-            )
+            if not approved:
 
-        approved = messagebox.askyesno(
-            "Scan Authorization",
-            "Proposed action: Nmap service discovery\n\n"
-            f"Authorized target: {context.target}\n\n"
-            + scope_description
-            + "Do you approve this scan?"
-        )
+                log_assessment_event(
+                    context,
+                    "scan_authorization_denied",
+                    "authorization",
+                    details={"target": context.target}
+                )
 
-        if not approved:
-
-            log_assessment_event(
-                context,
-                "scan_authorization_denied",
-                "authorization",
-                details={"target": context.target}
-            )
-
-            self.scan_status = "Scan cancelled"
-            self.refresh_output()
-            return
+                self.scan_status = "Scan cancelled"
+                self.refresh_output()
+                return
 
         if not critical_audit(
             log_assessment_event,
             context,
             "scan_authorization_granted",
             "authorization",
-            details={"target": context.target}
+            details={
+                "target": context.target,
+                **(
+                    {"approval_source": "manual_start"}
+                    if operator_started is True else {}
+                )
+            }
         ):
             self.scan_status = "Scan blocked: audit failure"
             self.refresh_output()
@@ -1078,6 +1141,7 @@ class PentesterGUI(ctk.CTk):
             )
             return
 
+        self._scan_cancellation = ScanCancellation()
         self.scanning = True
 
         try:
@@ -1095,6 +1159,7 @@ class PentesterGUI(ctk.CTk):
         except Exception as error:
 
             self.scanning = False
+            self._scan_cancellation = None
             self.scan_status = "Scanner startup failed"
             self.scan_output += (
                 f"Worker startup failed: {type(error).__name__}\n"
@@ -1119,6 +1184,12 @@ class PentesterGUI(ctk.CTk):
 
         stage = "Network scanner"
         analysis_failed = False
+
+        from tools.scan_cancellation import ScanCancellation, ScanCancelled
+
+        control = getattr(self, "_scan_cancellation", None)
+        if not isinstance(control, ScanCancellation):
+            control = None
 
         from time import perf_counter
 
@@ -1160,7 +1231,14 @@ class PentesterGUI(ctk.CTk):
                 self.events.put(("output", "Required audit event failed. Scan blocked.\n"))
                 return
 
-            findings = scan_localhost(context)
+            if control is None:
+                findings = scan_localhost(context)
+            else:
+                control.checkpoint()
+                findings = scan_localhost(
+                    context, cancel_event=control.event
+                )
+                control.checkpoint()
 
             log_assessment_event(
                 context,
@@ -1198,7 +1276,13 @@ class PentesterGUI(ctk.CTk):
 
             try:
 
+                if control is not None:
+                    control.checkpoint()
+
                 analysis = analyze_scan(findings, context)
+
+                if control is not None:
+                    control.checkpoint()
 
                 if not isinstance(analysis, str):
                     raise ValueError("Invalid AI response")
@@ -1219,7 +1303,13 @@ class PentesterGUI(ctk.CTk):
                     }
                 )
 
+            except ScanCancelled:
+                raise
+
             except Exception as error:
+
+                if control is not None:
+                    control.checkpoint()
 
                 analysis_failed = True
 
@@ -1266,6 +1356,9 @@ class PentesterGUI(ctk.CTk):
                 "AI SECURITY ASSESSMENT (UNVERIFIED)\n\n"
                 + analysis + "\n\n"
             ))
+
+            if control is not None:
+                control.seal()
 
             stage = "Report generation"
             stage_started = perf_counter()
@@ -1326,6 +1419,31 @@ class PentesterGUI(ctk.CTk):
                     )
                 }
             )
+
+        except ScanCancelled:
+
+            recorded = critical_audit(
+                log_assessment_event,
+                context,
+                "assessment_cancelled",
+                "assessment",
+                details={
+                    "target": context.target,
+                    "stage": stage
+                }
+            )
+
+            self.events.put((
+                "status",
+                "Assessment cancelled" if recorded
+                else "Cancelled; audit recording failed"
+            ))
+
+            self.events.put((
+                "output",
+                "\nAssessment cancelled by operator.\n"
+                "No completed report created.\n"
+            ))
 
         except Exception as error:
 
@@ -1402,6 +1520,7 @@ class PentesterGUI(ctk.CTk):
 
         elif event == "finished":
             self.scanning = False
+            self._scan_cancellation = None
         elif event == "agent_action":
 
             self.chat_busy = False
@@ -1536,9 +1655,68 @@ class PentesterGUI(ctk.CTk):
         self.chat_output += f"Agent:\n{response}\n\n"
         self.save_memory()
 
+    def restore_operator_traffic_capture(self, filename):
+        path = Path(filename)
+        self.traffic_page.capture_path = str(path)
+        self.traffic_page.filename.configure(text=path.name)
+
+        self.traffic_tabs.set("Offline Analysis")
+
+        remember_capture(self, str(path))
+
+
+    def execute_operator_capture(self, tool):
+        from gui.operator_capture import selected_operator_capture
+
+        if any(protected_flags(self)):
+            self.record_agent_response("Another operation is active.")
+            return False
+
+        filename = selected_operator_capture(self)
+
+        if filename is None:
+            self.record_agent_response(
+                "Select an existing capture in Blue Team first. "
+                "Then return to Agent mode."
+            )
+            return False
+
+        if tool not in (
+            "operator_explore_capture", "operator_analyze_capture"
+        ):
+            return False
+
+        self.record_agent_response(
+            f"Using selected capture: {Path(filename).name}"
+        )
+
+        self.show_page("Blue Team")
+
+        if tool == "operator_explore_capture":
+            self.explorer_page.set_capture(filename, notify=False)
+            self.traffic_tabs.set("Packet Explorer")
+            self.launch_packet_explorer(filename, authorized=True)
+
+        else:
+            self.restore_operator_traffic_capture(filename)
+            self.traffic_tabs.set("Offline Analysis")
+            self.launch_traffic(filename, authorized=True)
+
+        return True
+
     def execute_agent_action(self, tool):
 
-        if tool == "scan_localhost":
+        if tool == "operator_scan_selected":
+
+            self.record_agent_response(
+                f"Requesting assessment of {configured_target_label()} "
+                "using the saved assessment scope."
+            )
+
+            self.show_page("Scanner")
+            self.approve_scan(operator_started=True)
+
+        elif tool == "scan_localhost":
 
             self.record_agent_response(
                 f"Proposed assessment of {configured_target_label()}. "
@@ -1547,6 +1725,11 @@ class PentesterGUI(ctk.CTk):
 
             self.show_page("Scanner")
             self.approve_scan()
+
+        elif tool in (
+            "operator_explore_capture", "operator_analyze_capture"
+        ):
+            self.execute_operator_capture(tool)
 
         elif tool == "list_reports":
 
@@ -1560,11 +1743,13 @@ class PentesterGUI(ctk.CTk):
 
             self.record_agent_response(
                 "Available capabilities:\n"
-                "- Manually approved single-target assessment\n"
-                "- View saved assessment reports\n"
+                "- Scan selected target: direct assessment of saved scope\n"
+                "- Explore selected capture\n"
+                "- Analyze selected capture\n"
+                "- Show my reports\n"
                 "- Cybersecurity education\n"
                 "- Request application closure\n\n"
-                "All scans require manual approval."
+                "Ambiguous assessment requests may require confirmation."
             )
 
         elif tool == "exit":
@@ -1641,6 +1826,19 @@ class PentesterGUI(ctk.CTk):
         )
 
         self.mode_selector.set(self.agent_mode)
+
+        ctk.CTkLabel(
+            self.content,
+            text=(
+                "Agent commands: Scan selected target | "
+                "Explore selected capture | "
+                "Analyze selected capture | Show my reports"
+            ),
+            font=("Arial", 12),
+            text_color="gray",
+            wraplength=700,
+            justify="left"
+        ).pack(anchor="w", padx=25, pady=(0, 10))
 
 
         self.chat_box = ctk.CTkTextbox(
@@ -2014,7 +2212,16 @@ class PentesterGUI(ctk.CTk):
 
             print("[DEBUG] Starting tool selection", flush=True)
 
-            tool = select_tool(message)
+            from agent.operator_commands import resolve_operator_command
+            from agent.tool_selector import ALLOWED_TOOLS
+
+            tool = resolve_operator_command(message)
+
+            if tool is None:
+                tool = select_tool(message)
+
+                if not isinstance(tool, str) or tool not in ALLOWED_TOOLS:
+                    tool = "unsupported"
 
             duration = round(perf_counter() - started, 3)
 

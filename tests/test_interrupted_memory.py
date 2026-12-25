@@ -129,7 +129,8 @@ class TestInterruptedMemory(unittest.TestCase):
     def test_legacy_database_migration(self):
         path = self.path.with_name("legacy.sqlite3")
 
-        with sqlite3.connect(path) as db:
+        from contextlib import closing
+        with closing(sqlite3.connect(path)) as db, db:
             db.execute("""
                 CREATE TABLE messages (
                     id INTEGER PRIMARY KEY,

@@ -82,11 +82,6 @@ class PacketExplorerPage(ctk.CTkFrame):
         controls = ctk.CTkFrame(self, fg_color="transparent")
         controls.grid(row=2, column=0, sticky="ew", padx=12, pady=8)
 
-        self.permission = ctk.CTkCheckBox(
-            controls, text="Authorized to inspect this capture"
-        )
-        self.permission.pack(side="left", padx=5)
-
         self.run_button = ctk.CTkButton(
             controls, text="Explore Packets",
             command=self.submit, width=140
@@ -253,7 +248,6 @@ class PacketExplorerPage(ctk.CTkFrame):
 
         self.capture_path = filename
         self.filename.configure(text=Path(filename).name)
-        self.permission.deselect()
         self.result = None
         self.clear_filter()
 
@@ -275,9 +269,6 @@ class PacketExplorerPage(ctk.CTkFrame):
             self.show_error("Select a capture first.")
             return
 
-        if self.permission.get() != 1:
-            self.show_error("Capture authorization is required.")
-            return
 
         try:
             result = self.launch_callback(
@@ -292,7 +283,6 @@ class PacketExplorerPage(ctk.CTkFrame):
             self.show_error(f"Could not start: {type(error).__name__}")
             return
 
-        self.permission.deselect()
         self.set_busy(True)
 
     def set_busy(self, busy):
@@ -300,7 +290,7 @@ class PacketExplorerPage(ctk.CTkFrame):
         state = "disabled" if self.busy else "normal"
 
         for widget in (
-            self.select_button, self.run_button, self.permission
+            self.select_button, self.run_button
         ):
             widget.configure(state=state)
 

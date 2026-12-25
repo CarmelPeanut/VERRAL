@@ -14,7 +14,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
         title="Blue Team — Traffic Analysis",
         description="Analyze authorized PCAP or PCAPNG evidence.",
         run_text="Analyze Traffic",
-        permission_text="I am authorized to inspect this capture.",
     ):
         super().__init__(master)
 
@@ -85,17 +84,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
 
         self.run_button.pack(side="left")
 
-        self.permission = ctk.CTkCheckBox(
-            self,
-            text=permission_text,
-        )
-
-        self.permission.grid(
-            row=4, column=0,
-            padx=24, pady=12,
-            sticky="w",
-        )
-
         self.status = ctk.CTkLabel(
             self,
             text="Ready — offline analysis only",
@@ -140,7 +128,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
             self.filename.configure(
                 text=Path(filename).name
             )
-            self.permission.deselect()
 
 
     def submit(self):
@@ -151,11 +138,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
             self.show_error("Select a capture first.")
             return
 
-        if self.permission.get() != 1:
-            self.show_error(
-                "Explicit authorization is required."
-            )
-            return
 
         try:
             self.launch_callback(
@@ -169,7 +151,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
             )
             return
 
-        self.permission.deselect()
         self.set_busy(True)
 
 
@@ -181,7 +162,6 @@ class TrafficAnalysisPage(ctk.CTkFrame):
         for widget in (
             self.select_button,
             self.run_button,
-            self.permission,
         ):
             widget.configure(state=state)
 

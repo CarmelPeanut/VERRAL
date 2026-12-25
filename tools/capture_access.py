@@ -1,6 +1,7 @@
 """Explicitly authorized local inspection of saved captures."""
 
 import hashlib
+from ipaddress import IPv4Address
 import os
 import shutil
 import stat
@@ -50,6 +51,51 @@ def validate_capture_file(result):
     return path
 
 
+def recorded_capture_scope(result):
+    """Describe historical evidence without requiring a live route."""
+
+    if "scope" not in result:
+        return {"capture_scope_status": "not_recorded"}
+
+    scope = result["scope"]
+
+    if not isinstance(scope, dict):
+        raise ValueError("Invalid recorded capture scope")
+
+    interface = scope.get("interface")
+    local = scope.get("target")
+    peer = scope.get(
+        "peer_address",
+        local if local == "127.0.0.1" else None
+    )
+
+    if not isinstance(interface, str) or not interface.strip():
+        raise ValueError("Invalid recorded interface")
+
+    if not isinstance(local, str) or not isinstance(peer, str):
+        raise ValueError("Invalid recorded endpoints")
+
+    local = str(IPv4Address(local))
+    peer = str(IPv4Address(peer))
+
+    if "127.0.0.1" in (local, peer):
+        if not (
+            local == peer == "127.0.0.1"
+            and interface == "lo"
+        ):
+            raise ValueError("Invalid recorded loopback scope")
+
+    elif local == peer:
+        raise ValueError("Invalid recorded peer")
+
+    return {
+        "capture_scope_status": "recorded",
+        "capture_interface": interface,
+        "capture_local_address": local,
+        "capture_peer_address": peer
+    }
+
+
 def open_raw_capture(result, *, authorized=False):
 
     if authorized is not True:
@@ -57,9 +103,8 @@ def open_raw_capture(result, *, authorized=False):
             "Raw evidence access requires approval"
         )
 
-    live_capture.require_current_authorization()
-
     path = validate_capture_file(result)
+    scope_details = recorded_capture_scope(result)
 
     executable = shutil.which("wireshark")
 
@@ -71,6 +116,7 @@ def open_raw_capture(result, *, authorized=False):
     details = {
         "capture_file": path.name,
         "capture_sha256": result["capture_sha256"],
+        **scope_details,
     }
 
     live_capture.require_audit(

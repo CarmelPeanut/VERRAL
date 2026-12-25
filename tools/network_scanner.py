@@ -15,9 +15,10 @@ from config.target_validator import validate_scope
 from config.lab_route import require_lab_route
 import xml.etree.ElementTree as ET
 from config.network_environment import NetworkEnvironment
+from tools.scan_cancellation import run_cancellable
 
 
-def scan_localhost(context=None, *, ports=None):
+def scan_localhost(context=None, *, ports=None, cancel_event=None):
     """Run a validated single-target assessment."""
 
     if type(context) is AssessmentContext:
@@ -121,12 +122,12 @@ def scan_localhost(context=None, *, ports=None):
             ",".join(str(port) for port in ports)
         ]
 
-    result = subprocess.run(
+    result = (subprocess.run(
         command,
         capture_output=True,
         text=True,
         timeout=timeout
-    )
+    ) if cancel_event is None else run_cancellable(command, timeout, cancel_event))
 
     if result.returncode != 0:
         raise RuntimeError(result.stderr)

@@ -20,7 +20,6 @@ class PurpleAnalysisPage(TrafficAnalysisPage):
             title="Purple Team — Evidence Correlation",
             description="Compare an Nmap report with offline packet evidence.",
             run_text="Correlate Evidence",
-            permission_text="I am authorized to inspect both evidence sources.",
         )
 
         self.report_path = None
@@ -76,7 +75,6 @@ class PurpleAnalysisPage(TrafficAnalysisPage):
 
         if filename:
             self.report_path = filename
-            self.permission.deselect()
             self.update_filenames()
 
 
@@ -94,9 +92,6 @@ class PurpleAnalysisPage(TrafficAnalysisPage):
             self.show_error("Select both evidence sources.")
             return
 
-        if self.permission.get() != 1:
-            self.show_error("Explicit authorization required.")
-            return
 
         try:
             self.launch_callback(
@@ -111,7 +106,6 @@ class PurpleAnalysisPage(TrafficAnalysisPage):
             )
             return
 
-        self.permission.deselect()
         self.set_busy(True)
 
 
