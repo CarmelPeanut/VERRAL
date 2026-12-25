@@ -51,6 +51,35 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
         self.update_configuration_status()
 
+    def apply_hardware_profile(self, label):
+        from config.ai_profiles import (
+            recommended_generation_settings
+        )
+
+        if self.load_error is not None:
+            return False
+
+        values = recommended_generation_settings(
+            label.lower()
+        )
+
+        for key, value in values.items():
+            field = self.fields[("ai", key)]
+
+            field.delete(0, "end")
+            field.insert(0, str(value))
+
+        self.status.configure(
+            text=(
+                f"{label} profile selected. "
+                "Suggested generation limits applied to draft. "
+                "Save configuration to activate."
+            ),
+            text_color="#60a5fa"
+        )
+
+        return True
+
     def select_team_color(self, label):
 
         if getattr(self, "_team_switching", False):
@@ -631,13 +660,64 @@ class SettingsPage(ctk.CTkScrollableFrame):
 
         self.create_field(
             ai, "Server endpoint",
-            "ai", "endpoint", True
+            "ai", "endpoint"
         )
 
-        self.create_field(
-            ai, "AI model",
-            "ai", "model"
+        from gui.model_selector import ModelSelector
+
+        ctk.CTkLabel(
+            ai,
+            text="AI model"
+        ).pack(anchor="w", padx=15, pady=(10, 3))
+
+        self.model_selector = ModelSelector(
+            ai,
+            self.settings["ai"]["model"],
+            settings_provider=lambda: deepcopy(self.settings),
+            state_provider=self.state_provider,
+            state=self.configuration_field_state()
         )
+
+        self.model_selector.pack(
+            fill="x", padx=15, pady=(0, 15)
+        )
+
+        self.fields[("ai", "model")] = (
+            self.model_selector.combo
+        )
+
+        from gui.ai_profile_selector import HardwareProfileField
+
+        ctk.CTkLabel(
+            ai,
+            text="AI performance profile"
+        ).pack(anchor="w", padx=15, pady=(10, 3))
+
+        self.hardware_profile_menu = HardwareProfileField(
+            ai,
+            command=self.apply_hardware_profile,
+            state=self.configuration_field_state()
+        )
+
+        self.hardware_profile_menu.set(
+            self.settings["ai"].get(
+                "hardware_profile", "balanced"
+            )
+        )
+
+        self.hardware_profile_menu.pack(
+            anchor="w", padx=15, pady=(0, 5)
+        )
+
+        self.fields[("ai", "hardware_profile")] = (
+            self.hardware_profile_menu
+        )
+
+        ctk.CTkLabel(
+            ai,
+            text="Choose according to the computer running Ollama.",
+            text_color="gray"
+        ).pack(anchor="w", padx=15, pady=(0, 15))
 
         timeouts = self.create_section(
             "Connection Timeouts", general

@@ -198,6 +198,8 @@ class TestOllamaStream(unittest.TestCase):
             "http://127.0.0.1:11434/api/chat",
             json={"model": "test", "stream": True},
             stream=True,
+            allow_redirects=False,
+            proxies={"no_proxy": "*"},
             timeout=(10, 120)
         )
 

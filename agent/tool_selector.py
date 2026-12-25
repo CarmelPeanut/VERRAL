@@ -119,11 +119,13 @@ def select_tool(user_request):
         )
         return "unsupported"
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL,
-            "messages": [
+    from agent.ai_provider import create_provider
+
+    try:
+        provider = create_provider(post=requests.post)
+
+        result = provider.complete(
+            [
                 {
                     "role": "system",
                     "content": SYSTEM_PROMPT
@@ -133,7 +135,8 @@ def select_tool(user_request):
                     "content": user_request
                 }
             ],
-            "format": {
+            task="selection",
+            response_schema={
                 "type": "object",
                 "properties": {
                     "tool": {
@@ -143,22 +146,10 @@ def select_tool(user_request):
                 },
                 "required": ["tool"],
                 "additionalProperties": False
-            },
-            "stream": False,
-            "options": {
-                "temperature": 0,
-                "num_predict": 64
             }
-        },
-        timeout=(10, 60)
-    )
-
-    response.raise_for_status()
-
-    try:
-        selection = json.loads(
-            response.json()["message"]["content"]
         )
+
+        selection = json.loads(result.text)
     except (ValueError, KeyError, TypeError):
         return "unsupported"
 

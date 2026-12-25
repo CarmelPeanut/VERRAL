@@ -8,7 +8,7 @@ def assistant_label(mode):
         raise ValueError("Unknown AI workspace")
 
     return {
-        "Chat": "Qwen",
+        "Chat": "AI",
         "Agent": "Agent",
         "Tutor": "Tutor"
     }[mode]

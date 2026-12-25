@@ -5,7 +5,9 @@ from config.settings_manager import require_valid_settings
 
 
 EDITABLE_FIELDS = {
+    ("ai", "endpoint"): str,
     ("ai", "model"): str,
+    ("ai", "hardware_profile"): str,
     ("ai", "connection_timeout"): int,
     ("ai", "read_timeout"): int,
     ("ai", "selection_read_timeout"): int,

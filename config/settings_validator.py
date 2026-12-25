@@ -36,6 +36,15 @@ def validate_settings(settings):
             ):
                 errors.append("Invalid fields in appearance")
 
+        elif section == "ai":
+            expected = set(defaults[section])
+
+            if set(settings[section]) not in (
+                expected,
+                expected - {"hardware_profile"}
+            ):
+                errors.append("Invalid fields in ai")
+
         elif set(settings[section]) != set(defaults[section]):
             errors.append(f"Invalid fields in {section}")
 
@@ -46,6 +55,13 @@ def validate_settings(settings):
     scanner = settings["scanner"]
     security = settings["security"]
     appearance = settings["appearance"]
+
+    from config.ai_profiles import PROFILES
+
+    profile = ai.get("hardware_profile", "balanced")
+
+    if not isinstance(profile, str) or profile not in PROFILES:
+        errors.append("Invalid AI hardware profile")
 
     if ai["provider"] != "ollama":
         errors.append("Unsupported AI provider")
@@ -85,6 +101,10 @@ def validate_settings(settings):
         if parsed.port is not None:
             if not 1 <= parsed.port <= 65535:
                 raise ValueError()
+
+        from config.ai_endpoint import require_local_ai_endpoint
+
+        require_local_ai_endpoint(endpoint)
 
     except (ValueError, TypeError):
         errors.append("Invalid Ollama endpoint")

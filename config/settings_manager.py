@@ -15,6 +15,7 @@ DEFAULT_SETTINGS = {
 
     "ai": {
         "provider": "ollama",
+        "hardware_profile": "balanced",
         "endpoint": "http://192.168.56.1:11434",
         "model": "qwen2.5:3b",
 
@@ -95,6 +96,7 @@ def load_settings_strict():
 
     require_valid_settings(settings)
 
+    settings["ai"].setdefault("hardware_profile", "balanced")
     return settings
 
 
@@ -107,7 +109,9 @@ def load_settings():
     with SETTINGS_FILE.open("r", encoding="utf-8") as file:
         settings = load_strict_json(file)
 
-    return require_valid_settings(settings)
+    require_valid_settings(settings)
+    settings["ai"].setdefault("hardware_profile", "balanced")
+    return settings
 
 
 def settings_transaction():

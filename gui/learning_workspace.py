@@ -33,7 +33,7 @@ def mount_learning_entry(window):
 
     ctk.CTkButton(
         frame,
-        text="Ollama Setup",
+        text="AI Setup",
         command=lambda: open_ollama_setup(window)
     ).pack(side="left", padx=8, pady=10)
 

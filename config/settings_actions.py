@@ -37,7 +37,7 @@ def restore_editable_defaults(original):
 
 
 def check_ollama_connection(
-    settings, *, authorized=False
+    settings, *, authorized=False, include_models=False
 ):
 
     if authorized is not True:
@@ -46,17 +46,6 @@ def check_ollama_connection(
         )
 
     require_valid_settings(settings)
-
-    endpoint = settings["ai"]["endpoint"].rstrip("/")
-
-    allowed = get_default_settings()[
-        "ai"
-    ]["endpoint"].rstrip("/")
-
-    if endpoint != allowed:
-        raise PermissionError(
-            "Connection test requires the configured local Ollama server"
-        )
 
     url = get_tags_url(settings)
     deadline = monotonic() + 5
@@ -119,17 +108,29 @@ def check_ollama_connection(
 
         name = entry.get("name")
 
-        if not isinstance(name, str) or not name:
+        if (
+            not isinstance(name, str)
+            or not name
+            or len(name) > 200
+            or any(character.isspace() for character in name)
+        ):
             raise ValueError("Invalid model name")
 
         names.add(name)
 
     model = settings["ai"]["model"]
 
-    return {
+    result = {
         "reachable": True,
         "configured_model": model,
         "model_available": model in names,
         "model_count": len(names),
         "inference_requested": False,
     }
+
+    if include_models:
+        result["models"] = sorted(
+            names, key=str.casefold
+        )
+
+    return result

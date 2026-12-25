@@ -88,13 +88,10 @@ class TestSettingsActions(unittest.TestCase):
 
         self.session.get.assert_not_called()
 
-    def test_05_unexpected_endpoint_rejected(self):
+    def test_05_public_endpoint_rejected(self):
+        self.settings["ai"]["endpoint"] = "http://192.0.2.1:11434"
 
-        self.settings["ai"]["endpoint"] = (
-            "http://192.0.2.1:11434"
-        )
-
-        with self.assertRaises(PermissionError):
+        with self.assertRaises(ValueError):
             self.check()
 
         self.session.get.assert_not_called()

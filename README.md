@@ -1,3 +1,59 @@
+# VERRAL v1.2.3
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+## AI Flexibility and Performance Optimization
+
+**Automate. Investigate. Educate.**
+
+### What's new
+
+- Model-independent AI provider architecture.
+- Selectable installed Ollama models.
+- Configurable local AI server endpoints.
+- Lightweight, Balanced and Performance hardware profiles.
+- Hardware-aware conversation context management.
+- Dynamic model identification throughout the interface.
+- Updated AI Setup guide.
+- Local-first HTTP connection protections.
+- Persistent, independent Chat, Agent and Tutor workspaces.
+
+Ollama remains the supported AI provider in this release.
+Additional provider integrations are planned for future versions.
+
+### Live performance baseline
+
+| Measurement | Lightweight | Balanced |
+|---|---:|---:|
+| Context messages | 8 | 14 |
+| First response | 10.08 s | 12.29 s |
+| Total generation | 14.94 s | 18.96 s |
+
+The Lightweight profile completed this initial benchmark approximately
+21.2% faster. Results reflect individual runs using Qwen 2.5 3B
+on the development hardware and are not universal performance guarantees.
+
+### Verification
+
+- 1,934 development unit tests.
+- 34 additional activity tests.
+- Streaming and cancellation verification.
+- Independent workspace persistence and restoration.
+- Live Ollama benchmark.
+- Verified SHA-256 source and recovery checkpoints.
+
+### Installation
+
+See [INSTALL.md](INSTALL.md) for configuration instructions.
+
+Released under the GNU General Public License v3.
+
+Created by Chris Connell.
+
+<!-- VERRAL 1.2.3 release notes end -->
+
+---
+
 # VERRAL v1.2.2
 
 ## AI Architecture and Persistent Memory

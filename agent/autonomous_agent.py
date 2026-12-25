@@ -12,13 +12,14 @@ MODEL = "qwen2.5:3b"
 
 
 def answer_question(question):
-    print("Waiting for Qwen...\n")
+    from agent.ai_provider import create_provider
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL,
-            "messages": [
+    provider = create_provider(post=requests.post)
+
+    print(f"Waiting for {provider.configuration.model}...\\n")
+
+    result = provider.complete(
+        [
                 {
                     "role": "system",
                     "content": (
@@ -34,16 +35,10 @@ def answer_question(question):
                     "content": question
                 }
             ],
-            "stream": False,
-            "options": {
-                "temperature": 0.1
-            }
-        },
-        timeout=300
+        task="chat"
     )
 
-    response.raise_for_status()
-    print(response.json()["message"]["content"])
+    print(result.text)
 
 
 def show_capabilities():
@@ -51,7 +46,7 @@ def show_capabilities():
 Available capabilities:
 
 - Assess the selected authorized target for open TCP ports.
-- Analyze scan results using Qwen.
+- Analyze scan results using the configured AI model.
 - Generate security assessment reports.
 - List previously saved reports.
 - Answer defensive cybersecurity questions.
@@ -89,7 +84,8 @@ def execute_tool(tool, user_request):
 def main():
     print("=" * 50)
     print("AUTONOMOUS AI PENTESTING ASSISTANT")
-    print("Model: Qwen 2.5 3B")
+    from agent.ai_provider import configured_model_label
+    print(f"Model: {configured_model_label()}")
     print("Assessment target: selected in Settings")
     print("Mode: Supervised tool execution")
     print("=" * 50)

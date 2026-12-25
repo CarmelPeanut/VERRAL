@@ -1,4 +1,4 @@
-# Installing VERRAL 1.2.2
+# Installing VERRAL 1.2.3
 
 ## Requirements
 
@@ -11,7 +11,7 @@
 - Wireshark for graphical packet viewing
 - Ollama with the qwen2.5:3b model for AI features
 
-The verified v1.2.2 deployment uses a Linux virtual
+The verified v1.2.3 deployment uses a Linux virtual
 machine and a Windows Ollama host.
 
 ## Python environment
@@ -33,7 +33,7 @@ valid settings.
 
 ## Ollama connection
 
-The verified v1.2.2 configuration expects Ollama at:
+The verified v1.2.3 configuration expects Ollama at:
 
     http://192.168.56.1:11434
 
@@ -91,3 +91,20 @@ Agent and Tutor. Interrupted responses are retained.
 
 Use Export in the AI workspace to save an individual conversation.
 Keep exported conversations and SQLite databases private.
+
+
+## AI models and hardware profiles
+
+1. Install and start Ollama on your preferred trusted computer.
+2. Use `ollama list` to review installed models.
+3. Open VERRAL Settings and enter the local AI server endpoint.
+4. Select or type the exact installed model name.
+5. Choose a hardware profile and save the configuration.
+6. Use Refresh Models to retrieve the available models.
+
+Lightweight is recommended for CPU-only or memory-limited systems.
+Balanced retains additional conversation context.
+Performance uses a larger context window for higher-capacity systems.
+
+Conversation history is preserved locally regardless of profile.
+Do not expose the Ollama API to the public internet.

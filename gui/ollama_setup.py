@@ -8,7 +8,9 @@ def build_setup_text(settings=None):
     endpoint = ai.get("endpoint", "Unavailable")
     model = ai.get("model", "Unavailable")
 
-    return f"""OLLAMA CONNECTION GUIDE
+    return f"""AI SETUP GUIDE
+
+OLLAMA CONNECTION GUIDE
 
 Why Ollama is required
 ----------------------
@@ -18,6 +20,7 @@ AI model installed for AI features to work.
 
 CURRENT VERRAL CONFIGURATION
 
+Provider: {ai.get("provider", "Unavailable")}
 Server: {endpoint}
 Model: {model}
 
@@ -79,16 +82,58 @@ reachable. Confirm the required model appears in the list.
 
 5. CONFIGURE VERRAL
 
-Review the AI server endpoint and model in Settings.
+Open Settings, then General and AI Configuration.
+
+PROVIDER
+The AI service that runs your models. Ollama is
+currently the supported provider.
+
+SERVER ENDPOINT
+The address of the computer running the AI service.
+
+AI MODEL
+The exact name of the installed AI model.
+
+INSTALLING AND SELECTING ADDITIONAL MODELS
+
+On the computer running Ollama, open its terminal
+or Windows PowerShell.
+
+List models:
+    ollama list
+
+Download another model:
+    ollama pull MODEL_NAME
+
+Replace MODEL_NAME with the exact model you want
+to install.
+
+Return to VERRAL:
+1. Open Settings and AI Configuration.
+2. Click Refresh Models.
+3. Select an installed model from the dropdown.
+
+You may also type the exact model name directly
+into the editable dropdown field.
+
+4. Save the configuration.
+5. Open AI Chat and ask a test question.
+
+Refreshing models does not download models or
+generate AI responses. VERRAL does not automatically
+change the selected model.
 
 The endpoint must identify the computer running Ollama,
 not necessarily the target of your security investigation.
 
-If the endpoint is read-only, close VERRAL, back up
-config/settings.json, and edit only the AI endpoint
-and model entries to match your local Ollama installation.
+Enter the local or private-network server URL
+in AI Configuration.
 
-Validate the configuration before reopening VERRAL.
+Save the server endpoint before refreshing models.
+Select or type the required model and save again.
+
+Public cloud endpoints are not supported by this
+local Ollama configuration.
 
 6. TROUBLESHOOTING
 
@@ -104,6 +149,38 @@ Model not found:
 
 Slow responses:
     A smaller local model may reduce memory and CPU usage.
+
+7. CHOOSING A MODEL
+
+Smaller models generally require less CPU time
+and memory. They are suitable for lightweight
+laptops and virtual-machine environments.
+
+Larger models may offer stronger reasoning but
+require additional computing resources.
+
+Select a model appropriate for the computer
+hosting Ollama, rather than the computer running
+the VERRAL interface.
+
+
+HARDWARE PROFILE OPTIONS
+
+Lightweight:
+    Recommended for CPU-only systems and limited memory.
+
+Balanced:
+    Retains more recent conversation context.
+
+Performance:
+    Larger context window for higher-capacity hardware.
+
+Select a profile in Settings and save the configuration.
+Token limits can also be adjusted individually.
+
+Choose a profile based on the computer running the AI model.
+All three profiles preserve the full conversation locally.
+Only the context submitted to the model is adjusted.
 
 Official documentation:
 https://docs.ollama.com/quickstart
@@ -131,7 +208,7 @@ def open_ollama_setup(window):
     top = ctk.CTkToplevel(window)
     window._ollama_setup_window = top
 
-    top.title("VERRAL - Ollama Setup")
+    top.title("VERRAL - AI Setup")
     top.geometry("760x600")
     top.minsize(550, 400)
     top.transient(window)

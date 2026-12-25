@@ -89,6 +89,9 @@ from gui.learning_workspace import (
 )
 
 
+from agent.ai_provider import configured_model_label
+
+
 class PentesterGUI(ctk.CTk):
 
     def __init__(self):
@@ -155,11 +158,12 @@ class PentesterGUI(ctk.CTk):
             )
         ).pack(padx=10, pady=5)
 
-        ctk.CTkLabel(
+        self.ai_model_label = ctk.CTkLabel(
             self.sidebar,
-            text="Qwen 2.5 3B",
+            text=configured_model_label(),
             text_color="gray"
-        ).pack(pady=(0, 25))
+        )
+        self.ai_model_label.pack(pady=(0, 25))
 
         for name in [
             "Dashboard",
@@ -204,6 +208,12 @@ class PentesterGUI(ctk.CTk):
 
     def show_page(self, name):
 
+        model = configured_model_label()
+        label = getattr(self, "ai_model_label", None)
+
+        if label is not None:
+            label.configure(text=model)
+
         self.current_page = name
 
         for widget in self.content.winfo_children():
@@ -223,7 +233,7 @@ class PentesterGUI(ctk.CTk):
                 "Authorized Target", configured_target_label()
             )
             self.create_card(
-                "AI Model", "Qwen 2.5 3B"
+                "AI Model", model
             )
             self.create_card(
                 "Execution Mode", "Supervised"
@@ -968,7 +978,7 @@ class PentesterGUI(ctk.CTk):
 
             messagebox.showinfo(
                 "AI Busy",
-                "Please wait for Qwen to finish responding."
+                "Please wait for the AI to finish responding."
             )
 
             return
@@ -2057,7 +2067,7 @@ class PentesterGUI(ctk.CTk):
 
     def run_chat(self):
         from agent.cybersecurity_tutor import build_tutor_messages
-        from agent.ollama_stream import stream_chat
+        from agent.ai_provider import create_provider
         from requests.exceptions import Timeout, ConnectionError, HTTPError
 
         mode = getattr(self, "agent_mode", "Chat")
@@ -2069,11 +2079,14 @@ class PentesterGUI(ctk.CTk):
             self.events.put(("chat_chunk", text))
 
         try:
-            from agent.conversation_workspace import model_context
+            from agent.conversation_context import build_model_context
 
-            context = model_context(self.chat_messages)
+            provider = create_provider(post=requests.post)
 
-            messages = context[:1] + context[1:][-MAX_HISTORY:]
+            messages = build_model_context(
+                self.chat_messages,
+                provider.configuration.profile
+            )
 
             if mode == "Tutor":
                 messages = build_tutor_messages(messages)
@@ -2085,19 +2098,11 @@ class PentesterGUI(ctk.CTk):
                 "necessary for understanding."
             )
 
-            result = stream_chat(
-                OLLAMA_URL,
-                {
-                    "model": MODEL,
-                    "messages": messages,
-                    "options": {
-                        "temperature": 0.3,
-                        "num_predict": 1536 if mode == "Tutor" else 512
-                    }
-                },
+            result = provider.stream(
+                messages,
                 publish_chunk,
-                cancel_event=cancel,
-                post=requests.post
+                task="tutor" if mode == "Tutor" else "chat",
+                cancel_event=cancel
             )
 
             if result.cancelled:

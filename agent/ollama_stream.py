@@ -151,8 +151,16 @@ def stream_chat(
         url,
         json=request_body,
         stream=True,
+        allow_redirects=False,
+        proxies={"no_proxy": "*"},
         timeout=timeout
     ) as response:
+
+        status = getattr(response, "status_code", None)
+
+        if isinstance(status, int) and 300 <= status < 400:
+            response.close()
+            raise ValueError("AI server redirects are not permitted")
 
         response.raise_for_status()
 
