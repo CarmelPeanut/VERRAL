@@ -1,3 +1,77 @@
+# VERRAL — Christmas Eve Development Update
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Three AI workspaces. One investigation framework. Zero interest in standing still.*
+
+**Creator:** Chris Connell  
+**Updated:** December 24, 2026  
+**Latest reported public release:** v1.2.3  
+**Latest development milestone:** v1.2.4
+
+[Explore VERRAL Releases](https://github.com/CarmelPeanut/VERRAL/releases)
+
+## What's New?
+
+VERRAL is evolving from an AI-assisted purple team assessment tool into a flexible, comprehensive cybersecurity investigation framework.
+
+Two additional releases have strengthened its AI architecture, while a subsequent development milestone has further refined operator controls and investigative reliability.
+
+Apparently, one AI conversation window wasn't ambitious enough.
+
+## v1.2.2 — AI Interaction and Persistent Memory
+
+VERRAL now provides three distinct AI workspaces with independent, locally stored conversation histories.
+
+| Workspace | Purpose |
+| --- | --- |
+| Chat | Research, technical questions, and analytical discussion |
+| Agent | Evidence interpretation and supervised investigative assistance |
+| Tutor | Cybersecurity education and guided learning |
+
+### Key Improvements
+
+- Three independent persistent AI workspaces.
+- Locally stored conversation memory.
+- Conversation continuity across application restarts.
+- Scrollable conversation histories.
+- Real-time AI response streaming.
+- Response cancellation.
+- Improved AI responsiveness.
+- Specialized conversational, investigative, and educational contexts.
+
+Switching between workspaces no longer needs to mean leaving the conversation behind.
+
+## v1.2.3 — AI Flexibility and Performance Optimization
+
+**Your framework. Your choice of AI model.**
+
+VERRAL is no longer architecturally committed to a single language model. Users can configure compatible models and adjust AI settings to suit their available computing resources.
+
+### Key Improvements
+
+- Selectable compatible AI models through Ollama.
+- Configurable AI provider and endpoint settings.
+- Model-independent persistent memory.
+- Improved context optimization.
+- Configurable hardware performance profiles.
+- Local-first AI processing.
+- A foundation for future AI provider integrations.
+
+### Hardware Performance Profiles
+
+| Profile | Purpose |
+| --- | --- |
+| Lightweight | Efficient operation on resource-constrained systems |
+| Balanced | General-purpose AI interaction and investigation |
+| Performance | Expanded processing capabilities on more powerful systems |
+
+Ollama remains the supported AI inference provider. Broader local and cloud AI provider integrations remain future development objectives.
+
+Cloud processing will be explicitly optional, never an automatic fallback.
+
+*Artificial intelligence should adapt to
+
 # VERRAL v1.2.4
 
 ## Connected Investigation and Operator Control
