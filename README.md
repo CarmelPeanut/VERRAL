@@ -1,3 +1,109 @@
+# VERRAL v1.2.5 — AI-First Workspace
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*The AI isn't just another feature anymore. It has officially moved into the front office.*
+
+![Version](https://img.shields.io/badge/version-1.2.5-blue)
+![Development Tests](https://img.shields.io/badge/development%20tests-1977%20passed-brightgreen)
+![Public Tests](https://img.shields.io/badge/public%20tests-470%20passed-brightgreen)
+![License](https://img.shields.io/badge/license-GPL--3.0-green)
+
+**Creator:** Chris Connell  
+**Current version:** v1.2.5  
+**Development update:** December 26, 2026
+
+[Explore VERRAL v1.2.5](https://github.com/CarmelPeanut/VERRAL/tree/v1.2.5)
+
+## Welcome to the VERRAL Workspace
+
+VERRAL has officially taken another step toward becoming a comprehensive AI-first cybersecurity investigation environment.
+
+Rather than treating artificial intelligence as a secondary feature within a traditional cybersecurity application, Version 1.2.5 places the AI workspace at the center of the user experience.
+
+The tools are still there. The evidence is still there. The investigator is still in control.
+
+There's simply less wandering around the interface looking for the intelligence.
+
+## What's New in v1.2.5?
+
+- New VERRAL Workspace branding.
+- AI-first application startup experience.
+- Automatic transition from the Dashboard to the Agent workspace after five seconds.
+- User interaction cancels the automatic transition.
+- Configurable startup workspace preferences.
+- Preservation of independent Chat, Agent, and Tutor conversation histories.
+- Continued availability of manual cybersecurity tools.
+- Preservation of existing configuration and investigative capabilities.
+- Continued local-first AI processing.
+
+The startup transition does not automatically initiate scans, execute investigative tools, or submit requests to the AI.
+
+VERRAL knows how to make an entrance without immediately touching everything.
+
+## Three AI Workspaces. Three Distinct Purposes.
+
+| Workspace | Purpose |
+| --- | --- |
+| Chat | Research, technical discussions, and analytical reasoning |
+| Agent | Supervised cybersecurity investigation and evidence interpretation |
+| Tutor | Cybersecurity education, guided learning, and knowledge development |
+
+Each workspace maintains independent persistent memory, allowing users to switch between conversations, investigations, and educational activities without losing their context.
+
+Combined with selectable AI models and configurable hardware performance profiles, VERRAL provides an increasingly personalized investigative environment.
+
+**Why settle for one AI personality when you can have three that actually remember what you're talking about?**
+
+## From Tool Collection to Investigation Workspace
+
+VERRAL brings together complementary cybersecurity capabilities within a unified application.
+
+- Nmap network reconnaissance.
+- TShark network traffic analysis.
+- Packet exploration.
+- Red Team investigative workflows.
+- Blue Team defensive investigation.
+- Purple Team evidence correlation.
+- Persistent AI conversation memory.
+- Real-time response streaming.
+- Selectable compatible AI models.
+- Structured assessment reporting.
+- Auditable investigative activity.
+- Integrated cybersecurity education.
+
+The objective is not simply to accumulate tools.
+
+It is to make those tools work together intelligently.
+
+## Development Verification
+
+| Verification category | Reported result |
+| --- | ---: |
+| Development unit tests | 1,977 passed |
+| Additional activity checks | 34 passed |
+| Public installation tests | 470 passed |
+| Development regression failures | 0 |
+| Configuration preservation | PASS |
+| Previous release integrity | PASS |
+| Backup verification | PASS |
+| SHA-256 integrity verification | PASS |
+| Remote GitHub commit verification | PASS |
+| Remote version tag verification | PASS |
+
+**GitHub commit:** `ef99dc1`
+
+These results represent internal development and distribution verification. Individual testing scopes may overlap and are not cumulative totals or independent security certification.
+
+*Other people count features. We count features that survived regression testing.*
+
+## Release Evolution
+
+| Version | Development milestone | Status |
+| --- | --- | --- |
+| v1.0.0 | Initial Purple Team Framework | Released |
+| v1.1.0 | Enhanced
+
 # VERRAL v1.2.5
 
 ## AI-First Workspace
