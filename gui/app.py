@@ -95,6 +95,19 @@ from agent.ai_provider import configured_model_label
 from tools.scan_cancellation import ScanCancellation
 
 
+from gui.startup_navigation import (
+    StartupNavigation,
+    cancel_startup_navigation,
+    workspace_startup_enabled
+)
+
+
+PAGE_LABELS = {
+    "Scanner": "Red Team",
+    "AI Chat": "VERRAL Workspace"
+}
+
+
 class PentesterGUI(ctk.CTk):
 
     def __init__(self):
@@ -155,11 +168,7 @@ class PentesterGUI(ctk.CTk):
             self.sidebar,
             text=f"About {APP_NAME}",
             height=28,
-            command=lambda: messagebox.showinfo(
-                f"About {APP_NAME}",
-                about_text(),
-                parent=self
-            )
+            command=self.show_about
         ).pack(padx=10, pady=5)
 
         self.ai_model_label = ctk.CTkLabel(
@@ -171,17 +180,17 @@ class PentesterGUI(ctk.CTk):
 
         for name in [
             "Dashboard",
+            "AI Chat",
             "Scanner",
             "Blue Team",
             "Purple Team",
-            "AI Chat",
             "Reports",
             "History",
             "Settings"
         ]:
             ctk.CTkButton(
                 self.sidebar,
-                text=("Red Team" if name == "Scanner" else name),
+                text=PAGE_LABELS.get(name, name),
                 height=40,
                 command=lambda n=name: self.show_page(n)
             ).pack(padx=15, pady=6, fill="x")
@@ -210,7 +219,46 @@ class PentesterGUI(ctk.CTk):
         self.show_page("Dashboard")
         self.after(100, self.process_events)
 
+        self._startup_navigation = StartupNavigation(
+            self,
+            ready=lambda: (
+                self.current_page == "Dashboard"
+                and not self.scanning
+                and not self.chat_busy
+                and not any(protected_flags(self))
+            ),
+            navigate=self.open_startup_workspace
+        )
+
+        self.bind(
+            "<ButtonPress>",
+            self._startup_navigation.cancel,
+            add="+"
+        )
+
+        self.bind(
+            "<KeyPress>",
+            self._startup_navigation.cancel,
+            add="+"
+        )
+
+        if workspace_startup_enabled():
+            self._startup_navigation.start()
+
+    def show_about(self):
+        cancel_startup_navigation(self)
+        messagebox.showinfo(
+            f"About {APP_NAME}",
+            about_text(),
+            parent=self
+        )
+
+    def open_startup_workspace(self):
+        self.show_page("AI Chat")
+        self.change_mode("Agent")
+
     def show_page(self, name):
+        cancel_startup_navigation(self)
 
         model = configured_model_label()
         label = getattr(self, "ai_model_label", None)
@@ -228,7 +276,7 @@ class PentesterGUI(ctk.CTk):
 
         ctk.CTkLabel(
             self.content,
-            text=("Red Team" if name == "Scanner" else name),
+            text=PAGE_LABELS.get(name, name),
             font=("Arial", 28, "bold")
         ).pack(anchor="w", padx=25, pady=25)
 
@@ -2949,6 +2997,7 @@ class PentesterGUI(ctk.CTk):
                 "Please wait for the AI response to finish."
             )
             return
+        cancel_startup_navigation(self)
         self.destroy()
 
 

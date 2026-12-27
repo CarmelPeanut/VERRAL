@@ -42,7 +42,8 @@ DEFAULT_SETTINGS = {
 
     "appearance": {
         "theme": "dark",
-        "color_scheme": "blue"
+        "color_scheme": "blue",
+        "startup_view": "workspace"
     }
 }
 
@@ -97,6 +98,7 @@ def load_settings_strict():
     require_valid_settings(settings)
 
     settings["ai"].setdefault("hardware_profile", "balanced")
+    settings["appearance"].setdefault("startup_view", "workspace")
     return settings
 
 
@@ -111,6 +113,7 @@ def load_settings():
 
     require_valid_settings(settings)
     settings["ai"].setdefault("hardware_profile", "balanced")
+    settings["appearance"].setdefault("startup_view", "workspace")
     return settings
 
 

@@ -23,7 +23,8 @@ EDITABLE_FIELDS = {
 
 
 OPTIONAL_EDITABLE_FIELDS = {
-    ("appearance", "color_scheme"): str
+    ("appearance", "color_scheme"): str,
+    ("appearance", "startup_view"): str
 }
 
 

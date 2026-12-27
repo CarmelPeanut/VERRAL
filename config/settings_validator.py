@@ -30,9 +30,9 @@ def validate_settings(settings):
             errors.append(f"{section} must be a dictionary")
 
         elif section == "appearance":
-            if set(settings[section]) not in (
-                {"theme"},
-                {"theme", "color_scheme"}
+            if not (
+                {"theme"} <= set(settings[section])
+                <= {"theme", "color_scheme", "startup_view"}
             ):
                 errors.append("Invalid fields in appearance")
 
@@ -55,6 +55,11 @@ def validate_settings(settings):
     scanner = settings["scanner"]
     security = settings["security"]
     appearance = settings["appearance"]
+
+    if appearance.get("startup_view", "workspace") not in (
+        "workspace", "dashboard"
+    ):
+        errors.append("Invalid startup view")
 
     from config.ai_profiles import PROFILES
 

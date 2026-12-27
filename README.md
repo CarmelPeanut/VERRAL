@@ -1,3 +1,54 @@
+# VERRAL v1.2.5
+
+## AI-First Workspace
+
+VERRAL continues its evolution toward an AI-centered cybersecurity
+workstation, bringing conversational assistance, investigation tools
+and educational capabilities into a unified workspace.
+
+### What's new
+
+- **VERRAL Workspace:** replaces the former AI Chat interface.
+- **Five-second startup dashboard:** automatically opens the workspace
+  in Agent mode unless the operator interacts with the application.
+- **Independent AI modes:** Chat, Agent and Tutor retain their separate
+  persistent conversations.
+- **Configurable startup:** choose VERRAL Workspace or Dashboard under
+  Settings > Appearance > Application Startup.
+- **Manual navigation retained:** Red Team, Blue Team, Purple Team,
+  Reports, History and Settings remain accessible.
+- **Non-blocking startup:** navigation does not automatically initiate
+  scans, AI requests or other investigation tasks.
+
+### Release verification
+
+| Verification | Result |
+| --- | --- |
+| Development unittest cases | 1,977 passed |
+| Additional activity verification checks | 34 passed |
+| Graphical startup verification | Passed |
+| Startup preference persistence | Passed |
+| Independent conversation integrity | Passed |
+| Previous release integrity | Passed |
+
+### Development direction
+
+This release establishes VERRAL Workspace as the primary interface
+for future AI-guided investigations and tool integration.
+
+VERRAL preserves operator control, evidence integrity, local-first
+AI processing and its existing assessment scope boundaries.
+
+**Automate. Investigate. Educate.**
+
+Created by Chris Connell.
+
+See [INSTALL.md](INSTALL.md) for installation instructions.
+
+---
+
+## Historical release documentation
+
 # VERRAL — Christmas Eve Development Update
 
 **Verifiable Evidence Review, Reporting and Audit Logs**

@@ -1,4 +1,21 @@
-# Installing VERRAL 1.2.4
+# Installing VERRAL 1.2.5
+
+
+## Application startup
+
+By default, VERRAL displays its Dashboard for five seconds before
+opening VERRAL Workspace in Agent mode.
+
+Interacting with the application during this interval cancels the
+automatic transition. The Dashboard remains available from the sidebar.
+
+To disable automatic navigation, open Settings, locate Application
+Startup in the Appearance section, select Dashboard, and save your
+settings. The preference takes effect on the next launch.
+
+Existing configurations without this preference use VERRAL Workspace
+by default. Entering Agent mode does not initiate an investigation.
+
 
 ## Requirements
 
@@ -11,7 +28,7 @@
 - Wireshark for graphical packet viewing
 - Ollama with the qwen2.5:3b model for AI features
 
-The verified v1.2.4 deployment uses a Linux virtual
+The verified v1.2.5 deployment uses a Linux virtual
 machine and a Windows Ollama host.
 
 ## Python environment
@@ -33,7 +50,7 @@ valid settings.
 
 ## Ollama connection
 
-The verified v1.2.4 configuration expects Ollama at:
+The verified v1.2.5 configuration expects Ollama at:
 
     http://192.168.56.1:11434
 

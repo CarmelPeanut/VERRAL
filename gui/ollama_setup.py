@@ -117,7 +117,7 @@ You may also type the exact model name directly
 into the editable dropdown field.
 
 4. Save the configuration.
-5. Open AI Chat and ask a test question.
+5. Open VERRAL Workspace and ask a test question.
 
 Refreshing models does not download models or
 generate AI responses. VERRAL does not automatically

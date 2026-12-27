@@ -31,6 +31,10 @@ def restore_editable_defaults(original):
             defaults[section][key]
         )
 
+    draft["appearance"]["startup_view"] = (
+        defaults["appearance"]["startup_view"]
+    )
+
     require_valid_settings(draft)
 
     return draft

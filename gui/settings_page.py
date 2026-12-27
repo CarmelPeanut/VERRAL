@@ -33,6 +33,16 @@ from config.settings_manager import (
 )
 
 
+STARTUP_VIEW_LABELS = {
+    "workspace": "VERRAL Workspace",
+    "dashboard": "Dashboard"
+}
+
+STARTUP_VIEW_VALUES = {
+    label: key for key, label in STARTUP_VIEW_LABELS.items()
+}
+
+
 class SettingsPage(ctk.CTkScrollableFrame):
 
     def __init__(self, master, state_provider=None):
@@ -235,6 +245,16 @@ class SettingsPage(ctk.CTkScrollableFrame):
                 team_value(menu.get())
             )
 
+        menu = getattr(self, "startup_view_menu", None)
+
+        if menu is not None:
+            value = STARTUP_VIEW_VALUES.get(menu.get())
+
+            if value is None:
+                raise ValueError("Invalid startup view")
+
+            values[("appearance", "startup_view")] = value
+
         return collect_settings(
             self.settings,
             values
@@ -412,6 +432,18 @@ class SettingsPage(ctk.CTkScrollableFrame):
                     self.settings["appearance"].get("color_scheme", "blue")
                 ))
                 menu.configure(state=self.configuration_field_state())
+
+            menu = getattr(self, "startup_view_menu", None)
+
+            if menu is not None:
+                menu.set(
+                    STARTUP_VIEW_LABELS[
+                        draft["appearance"]["startup_view"]
+                    ]
+                )
+                menu.configure(
+                    state=self.configuration_field_state()
+                )
 
         except (OSError, ValueError, RuntimeError, TypeError) as error:
             return self.action_failed("Restore defaults", error)
@@ -648,6 +680,42 @@ class SettingsPage(ctk.CTkScrollableFrame):
             anchor="w", padx=15, pady=(5, 15)
         )
 
+
+        ctk.CTkLabel(
+            appearance,
+            text="Application Startup"
+        ).pack(anchor="w", padx=15, pady=5)
+
+        self.startup_view_menu = ctk.CTkOptionMenu(
+            appearance,
+            values=list(STARTUP_VIEW_LABELS.values()),
+            width=200
+        )
+
+        self.startup_view_menu.set(
+            STARTUP_VIEW_LABELS[
+                self.settings["appearance"].get(
+                    "startup_view", "workspace"
+                )
+            ]
+        )
+
+        self.startup_view_menu.configure(
+            state=self.configuration_field_state()
+        )
+
+        self.startup_view_menu.pack(
+            anchor="w", padx=15, pady=5
+        )
+
+        ctk.CTkLabel(
+            appearance,
+            text="Workspace opens in Agent mode after 5 seconds. "
+                 "Changes apply on the next launch.",
+            wraplength=450,
+            justify="left",
+            text_color="gray"
+        ).pack(anchor="w", padx=15, pady=(0, 15))
 
         ai = self.create_section(
             "AI Configuration", general
