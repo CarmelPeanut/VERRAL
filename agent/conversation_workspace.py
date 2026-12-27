@@ -1,6 +1,8 @@
 """Restore and persist independent AI workspace conversations."""
 
-from agent.conversation_store import MODES
+from agent.conversation_store import (
+    MODES, LOCAL_EVIDENCE_PLACEHOLDER
+)
 
 
 def assistant_label(mode):
@@ -93,7 +95,11 @@ def model_context(messages):
     return [
         {
             "role": message["role"],
-            "content": message["content"]
+            "content": (
+                LOCAL_EVIDENCE_PLACEHOLDER
+                if message.get("local_only") is True
+                else message["content"]
+            )
         }
         for message in messages
         if message.get("status", "complete") == "complete"

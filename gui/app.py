@@ -390,6 +390,10 @@ class PentesterGUI(ctk.CTk):
         self.refresh_traffic()
         self.refresh_live_capture()
 
+        from gui.operator_live_capture import restore_live_endpoint
+
+        restore_live_endpoint(self)
+
         correlation = self.traffic_tabs.add("Evidence Correlation")
 
         mount_guidance(correlation, "purple")
@@ -403,6 +407,14 @@ class PentesterGUI(ctk.CTk):
         apply_capture(
             self.purple_page,
             getattr(self, "_investigation_capture", None)
+        )
+
+        from gui.operator_correlation import (
+            restore_operator_correlation
+        )
+
+        restore_operator_correlation(
+            self, self.purple_page
         )
 
         ctk.CTkButton(
@@ -460,6 +472,11 @@ class PentesterGUI(ctk.CTk):
         return True
 
     def _apply_explorer_event(self, event, value):
+        from gui.operator_payload import apply_operator_payload_event
+
+        if apply_operator_payload_event(self, event, value):
+            return
+
         if event == "explorer_result":
             try:
                 result = json.loads(value)
@@ -487,6 +504,15 @@ class PentesterGUI(ctk.CTk):
         elif event == "explorer_finished":
             if self._explorer_result is None and self._explorer_error is None:
                 self._explorer_error = "Explorer completed without a result"
+
+            from gui.operator_capture import complete_operator_capture
+
+            complete_operator_capture(
+                self,
+                "operator_explore_capture",
+                self._explorer_result,
+                self._explorer_error
+            )
 
     def refresh_explorer(self):
         if self.current_page != "Blue Team":
@@ -517,7 +543,9 @@ class PentesterGUI(ctk.CTk):
                 text_color="gray"
             )
 
-    def launch_traffic(self, filename, *, authorized=False):
+    def launch_traffic(
+        self, filename, *, authorized=False, expected_sha256=None
+    ):
 
         if authorized is not True:
             raise PermissionError(
@@ -530,7 +558,10 @@ class PentesterGUI(ctk.CTk):
         self.launch_worker(
             Operation.TRAFFIC_ANALYSIS,
             target=execute_traffic,
-            args=(self.events, filename, True),
+            args=(self.events, filename, True) + (
+                (expected_sha256,)
+                if expected_sha256 is not None else ()
+            ),
         )
 
         self._traffic_result = None
@@ -572,6 +603,15 @@ class PentesterGUI(ctk.CTk):
                 self._traffic_error = (
                     "Traffic worker completed without a result"
                 )
+
+            from gui.operator_capture import complete_operator_capture
+
+            complete_operator_capture(
+                self,
+                "operator_analyze_capture",
+                self._traffic_result,
+                self._traffic_error
+            )
 
 
     def refresh_traffic(self):
@@ -633,6 +673,14 @@ class PentesterGUI(ctk.CTk):
             getattr(self, "_investigation_capture", None)
         )
 
+        from gui.operator_correlation import (
+            restore_operator_correlation
+        )
+
+        restore_operator_correlation(
+            self, self.purple_page
+        )
+
 
     def launch_purple(self, report_filename, capture_filename, *, authorized=False):
 
@@ -687,6 +735,17 @@ class PentesterGUI(ctk.CTk):
                 self._purple_error = (
                     "Traffic worker completed without a result"
                 )
+
+        if event == "purple_finished":
+            from gui.operator_correlation import (
+                complete_operator_correlation
+            )
+
+            complete_operator_correlation(
+                self,
+                self._purple_result,
+                self._purple_error
+            )
 
 
     def refresh_purple(self):
@@ -762,6 +821,15 @@ class PentesterGUI(ctk.CTk):
                 and self._live_error is None
             ):
                 self._live_error = "Capture completed without result"
+
+        if event == "live_finished":
+            from gui.operator_live_capture import (
+                complete_operator_live_capture
+            )
+
+            complete_operator_live_capture(
+                self, self._live_result, self._live_error
+            )
 
 
     def refresh_live_capture(self):
@@ -1052,7 +1120,7 @@ class PentesterGUI(ctk.CTk):
         return True
 
     @guarded_operation(Operation.AUTHORIZING)
-    def approve_scan(self, *, operator_started=False):
+    def approve_scan(self, *, operator_started=False, request=None):
 
         if self.scanning:
 
@@ -1091,11 +1159,26 @@ class PentesterGUI(ctk.CTk):
 
             mode = getattr(self, "assessment_mode", "general")
 
-            context = (
-                create_assessment_context(mode="profile_targeted")
-                if mode == "profile_targeted"
-                else create_assessment_context()
-            )
+            if request is not None:
+                from agent.operator_tasks import ScanRequest
+                from config.assessment_context import (
+                    create_operator_assessment_context
+                )
+
+                if operator_started is not True or type(request) is not ScanRequest:
+                    raise ValueError("Invalid operator assessment request")
+
+                context = create_operator_assessment_context(
+                    request.target, request.port
+                )
+                mode = context.assessment_mode
+
+            else:
+                context = (
+                    create_assessment_context(mode="profile_targeted")
+                    if mode == "profile_targeted"
+                    else create_assessment_context()
+                )
 
         except (OSError, ValueError, PermissionError) as error:
 
@@ -1176,7 +1259,10 @@ class PentesterGUI(ctk.CTk):
             details={
                 "target": context.target,
                 **(
-                    {"approval_source": "manual_start"}
+                    {"approval_source": (
+                        "agent_instruction" if request is not None
+                        else "manual_start"
+                    )}
                     if operator_started is True else {}
                 )
             }
@@ -1189,12 +1275,17 @@ class PentesterGUI(ctk.CTk):
             )
             return
 
+        self._operator_scan_summary = None
         self._scan_cancellation = ScanCancellation()
         self.scanning = True
 
         try:
             self.scan_output = ""
-            self.scan_status = f"Scanning {context.target}..."
+            target_label = (
+                f"{context.target}:{request.port}"
+                if request is not None else context.target
+            )
+            self.scan_status = f"Scanning {target_label}..."
             self.refresh_output()
 
             self.launch_worker(
@@ -1232,6 +1323,10 @@ class PentesterGUI(ctk.CTk):
 
         stage = "Network scanner"
         analysis_failed = False
+        agent_outcome = "Assessment blocked before completion"
+        report_paths = None
+        findings = None
+        analysis = None
 
         from tools.scan_cancellation import ScanCancellation, ScanCancelled
 
@@ -1425,6 +1520,8 @@ class PentesterGUI(ctk.CTk):
                 findings, analysis, context
             )
 
+            report_paths = (json_file, markdown_file)
+
             log_assessment_event(
                 context,
                 "reports_saved",
@@ -1452,6 +1549,8 @@ class PentesterGUI(ctk.CTk):
                 else "Assessment complete"
             )
 
+            agent_outcome = status
+
             self.events.put(("status", status))
 
             log_assessment_event(
@@ -1470,6 +1569,7 @@ class PentesterGUI(ctk.CTk):
 
         except ScanCancelled:
 
+            agent_outcome = "Assessment cancelled by operator"
             recorded = critical_audit(
                 log_assessment_event,
                 context,
@@ -1494,6 +1594,11 @@ class PentesterGUI(ctk.CTk):
             ))
 
         except Exception as error:
+
+            agent_outcome = (
+                f"Assessment failed during {stage}: "
+                f"{type(error).__name__}"
+            )
 
             critical_audit(
                 log_assessment_event,
@@ -1523,6 +1628,26 @@ class PentesterGUI(ctk.CTk):
             ))
 
         finally:
+            if getattr(context, "assessment_mode", None) == "operator_targeted":
+                from agent.operator_results import format_operator_result
+
+                try:
+                    summary = format_operator_result(
+                        context,
+                        agent_outcome,
+                        findings=findings,
+                        analysis=analysis,
+                        report_paths=report_paths
+                    )
+                except Exception:
+                    summary = (
+                        f"Assessment: {context.target}\n"
+                        f"Outcome: {agent_outcome}\n"
+                        "See Scanner output for details."
+                    )
+
+                self.events.put(("operator_scan_summary", summary))
+
             self.events.put(("finished", None))
 
 
@@ -1530,6 +1655,7 @@ class PentesterGUI(ctk.CTk):
 
         if event in (
             "explorer_result",
+            "payload_result",
             "explorer_error",
             "explorer_finished",
         ):
@@ -1566,9 +1692,59 @@ class PentesterGUI(ctk.CTk):
         elif event == "status":
             self.scan_status = value
 
+        elif event == "operator_scan_summary":
+            self._operator_scan_summary = value
+
         elif event == "finished":
             self.scanning = False
             self._scan_cancellation = None
+
+            summary = getattr(self, "_operator_scan_summary", None)
+            self._operator_scan_summary = None
+
+            if summary is not None and self.agent_mode == "Agent":
+                self.record_agent_response(summary)
+
+                if self.current_page == "Scanner":
+                    self.show_page("AI Chat")
+        elif event == "operator_live_capture_request":
+            self.chat_busy = False
+
+            try:
+                from gui.operator_live_capture import (
+                    start_operator_live_capture
+                )
+
+                start_operator_live_capture(self, value)
+
+            except Exception as error:
+                self.record_agent_response(
+                    f"Live capture rejected: {error}"
+                )
+
+        elif event == "operator_payload_request":
+            self.chat_busy = False
+
+            try:
+                from gui.operator_payload import start_operator_payload
+
+                start_operator_payload(self, value)
+
+            except Exception as error:
+                self.record_agent_response(
+                    f"Packet inspection failed: {error}"
+                )
+
+        elif event == "operator_scan_request":
+            self.chat_busy = False
+
+            try:
+                self.execute_operator_scan(value)
+            except Exception as error:
+                self.record_agent_response(
+                    f"Assessment request failed: {error}"
+                )
+
         elif event == "agent_action":
 
             self.chat_busy = False
@@ -1693,11 +1869,12 @@ class PentesterGUI(ctk.CTk):
             self.after(100, self.process_events)
 
 
-    def record_agent_response(self, response):
+    def record_agent_response(self, response, *, local_only=False):
 
         self.chat_messages.append({
             "role": "assistant",
-            "content": response
+            "content": response,
+            **({"local_only": True} if local_only is True else {})
         })
 
         self.chat_output += f"Agent:\n{response}\n\n"
@@ -1734,23 +1911,51 @@ class PentesterGUI(ctk.CTk):
         ):
             return False
 
-        self.record_agent_response(
-            f"Using selected capture: {Path(filename).name}"
-        )
+        if not self.save_memory():
+            return False
 
-        self.show_page("Blue Team")
+        self._operator_capture_task = (tool, filename)
 
-        if tool == "operator_explore_capture":
-            self.explorer_page.set_capture(filename, notify=False)
-            self.traffic_tabs.set("Packet Explorer")
-            self.launch_packet_explorer(filename, authorized=True)
+        try:
+            self.show_page("Blue Team")
 
-        else:
-            self.restore_operator_traffic_capture(filename)
-            self.traffic_tabs.set("Offline Analysis")
-            self.launch_traffic(filename, authorized=True)
+            if tool == "operator_explore_capture":
+                self.explorer_page.set_capture(filename, notify=False)
+                self.traffic_tabs.set("Packet Explorer")
+                self.launch_packet_explorer(filename, authorized=True)
+
+            else:
+                self.restore_operator_traffic_capture(filename)
+                self.traffic_tabs.set("Offline Analysis")
+                self.launch_traffic(filename, authorized=True)
+
+        except Exception:
+            self._operator_capture_task = None
+            raise
 
         return True
+
+    def execute_operator_scan(self, request):
+        from agent.operator_tasks import ScanRequest
+
+        if type(request) is not ScanRequest:
+            raise TypeError("Invalid operator scan request")
+
+        self.save_memory()
+
+        self.show_page("Scanner")
+        self.approve_scan(operator_started=True, request=request)
+
+        if not self.scanning:
+            self.record_agent_response(
+                f"Assessment not started for "
+                f"{request.target}:{request.port}. "
+                f"Status: {self.scan_status}"
+            )
+
+            if self.current_page == "Scanner":
+                self.show_page("AI Chat")
+
 
     def execute_agent_action(self, tool):
 
@@ -1779,6 +1984,13 @@ class PentesterGUI(ctk.CTk):
         ):
             self.execute_operator_capture(tool)
 
+        elif tool == "operator_correlate_evidence":
+            from gui.operator_correlation import (
+                start_operator_correlation
+            )
+
+            start_operator_correlation(self)
+
         elif tool == "list_reports":
 
             self.record_agent_response(
@@ -1792,11 +2004,18 @@ class PentesterGUI(ctk.CTk):
             self.record_agent_response(
                 "Available capabilities:\n"
                 "- Scan selected target: direct assessment of saved scope\n"
+                "- Scan 127.0.0.1:8000: assess a specific TCP port\n"
                 "- Explore selected capture\n"
+                "- Show payload of packet 1\n"
                 "- Analyze selected capture\n"
+                "- Capture UDP traffic on port 8080 for 5 seconds\n"
+                "- Capture TCP port 443 for 5 seconds and generate a report\n"
+                "- Correlate selected report and capture\n"
                 "- Show my reports\n"
                 "- Cybersecurity education\n"
                 "- Request application closure\n\n"
+                "Use authorized assessment targets and selected capture endpoints.\n"
+                "Select report and packet evidence before correlation.\n"
                 "Ambiguous assessment requests may require confirmation."
             )
 
@@ -2126,6 +2345,8 @@ class PentesterGUI(ctk.CTk):
 
         if not self.chat_busy:
             status = "Ready"
+        elif getattr(self, "_operator_payload_task", None) is not None:
+            status = "Inspecting selected packet..."
         elif cancel is not None and cancel.is_set():
             status = "Stopping generation..."
         elif self.agent_mode == "Agent":
@@ -2266,6 +2487,81 @@ class PentesterGUI(ctk.CTk):
             tool = resolve_operator_command(message)
 
             if tool is None:
+                from agent.operator_tasks import parse_scan_request
+
+                try:
+                    request = parse_scan_request(message)
+                except ValueError as error:
+                    log_event(
+                        "request_rejected",
+                        "agent",
+                        level="WARNING",
+                        details={"reason": "Invalid explicit scan request"}
+                    )
+
+                    self.events.put((
+                        "chat_response",
+                        f"Scan request rejected: {error}. "
+                        "No assessment started."
+                    ))
+                    self.events.put(("chat_finished", None))
+                    return
+
+                if request is not None:
+                    log_event(
+                        "operator_task_interpreted",
+                        "agent",
+                        details={
+                            "task": "targeted_scan",
+                            "target": request.target,
+                            "port": request.port
+                        }
+                    )
+
+                    self.events.put(("operator_scan_request", request))
+                    return
+
+                from agent.operator_tasks import parse_payload_request
+
+                try:
+                    payload_request = parse_payload_request(message)
+                except ValueError as error:
+                    self.events.put((
+                        "chat_response",
+                        f"Packet inspection rejected: {error}"
+                    ))
+                    self.events.put(("chat_finished", None))
+                    return
+
+                if payload_request is not None:
+                    self.events.put((
+                        "operator_payload_request",
+                        payload_request
+                    ))
+                    return
+
+                from agent.operator_tasks import (
+                    parse_live_capture_request
+                )
+
+                try:
+                    capture_request = parse_live_capture_request(message)
+
+                except ValueError as error:
+                    self.events.put((
+                        "chat_response",
+                        f"Live capture rejected: {error}"
+                    ))
+                    self.events.put(("chat_finished", None))
+                    return
+
+                if capture_request is not None:
+                    self.events.put((
+                        "operator_live_capture_request",
+                        capture_request
+                    ))
+                    return
+
                 tool = select_tool(message)
 
                 if not isinstance(tool, str) or tool not in ALLOWED_TOOLS:

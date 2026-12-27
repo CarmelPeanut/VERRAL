@@ -4,11 +4,17 @@ from dataclasses import dataclass
 from queue import Queue
 
 from gui.operation_state import Operation
+from agent.operator_tasks import (
+    ScanRequest,
+    PacketPayloadRequest,
+    LiveCaptureRequest
+)
 
 
 SCAN_EVENTS = frozenset({
     "output",
     "status",
+    "operator_scan_summary",
     "finished"
 })
 
@@ -24,7 +30,10 @@ CHAT_STREAM_EVENTS = CHAT_EVENTS | {
 }
 
 SELECTION_EVENTS = CHAT_EVENTS | {
-    "agent_action"
+    "agent_action",
+    "operator_scan_request",
+    "operator_payload_request",
+    "operator_live_capture_request"
 }
 
 TRAFFIC_EVENTS = frozenset({
@@ -35,6 +44,7 @@ TRAFFIC_EVENTS = frozenset({
 
 EXPLORER_EVENTS = frozenset({
     "explorer_result",
+    "payload_result",
     "explorer_error",
     "explorer_finished"
 })
@@ -68,7 +78,10 @@ TERMINAL_EVENTS = frozenset({
     "explorer_finished",
     "purple_finished",
     "live_finished",
-    "agent_action"
+    "agent_action",
+    "operator_scan_request",
+    "operator_payload_request",
+    "operator_live_capture_request"
 })
 
 
@@ -108,6 +121,15 @@ class WorkerEvents:
             if value is not None:
                 return False
 
+        elif event == "operator_scan_request":
+            if type(value) is not ScanRequest:
+                return False
+        elif event == "operator_payload_request":
+            if type(value) is not PacketPayloadRequest:
+                return False
+        elif event == "operator_live_capture_request":
+            if type(value) is not LiveCaptureRequest:
+                return False
         elif type(value) is not str:
             return False
 
@@ -144,6 +166,15 @@ class WorkerEvents:
 
         if item.event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
             return item.value is None
+
+        if item.event == "operator_scan_request":
+            return type(item.value) is ScanRequest
+
+        if item.event == "operator_payload_request":
+            return type(item.value) is PacketPayloadRequest
+
+        if item.event == "operator_live_capture_request":
+            return type(item.value) is LiveCaptureRequest
 
         return type(item.value) is str
 

@@ -12,6 +12,10 @@ MODES = ("Chat", "Agent", "Tutor")
 ROLES = ("user", "assistant")
 STATUSES = ("complete", "interrupted")
 
+LOCAL_EVIDENCE_PLACEHOLDER = (
+    "[Raw packet evidence retained locally in VERRAL Workspace.]"
+)
+
 
 class ConversationStore:
 
@@ -67,6 +71,12 @@ class ConversationStore:
                     CHECK(status IN ('complete', 'interrupted'))
                 """)
 
+            if "local_evidence" not in columns:
+                db.execute("""
+                    ALTER TABLE messages
+                    ADD COLUMN local_evidence TEXT DEFAULT NULL
+                """)
+
             db.execute("""
                 CREATE INDEX IF NOT EXISTS messages_mode_id
                 ON messages(mode, id)
@@ -106,7 +116,7 @@ class ConversationStore:
 
         with closing(self.connect()) as db:
             rows = db.execute("""
-                SELECT role, content, status
+                SELECT role, content, status, local_evidence
                 FROM messages
                 WHERE mode = ?
                 ORDER BY id
@@ -115,13 +125,20 @@ class ConversationStore:
         return [
             {
                 "role": role,
-                "content": content,
+                "content": (
+                    local_evidence if local_evidence is not None
+                    else content
+                ),
+                **(
+                    {"local_only": True}
+                    if local_evidence is not None else {}
+                ),
                 **(
                     {"status": status}
                     if status != "complete" else {}
                 )
             }
-            for role, content, status in rows
+            for role, content, status, local_evidence in rows
         ]
 
     def replace(self, mode, messages):
@@ -142,7 +159,21 @@ class ConversationStore:
             if status not in STATUSES:
                 raise ValueError("Invalid conversation status")
 
-            rows.append((mode, role, content, status))
+            local_only = message.get("local_only", False)
+
+            if type(local_only) is not bool:
+                raise ValueError("Invalid local evidence flag")
+
+            if local_only and role != "assistant":
+                raise ValueError("Local evidence requires an assistant record")
+
+            rows.append((
+                mode,
+                role,
+                LOCAL_EVIDENCE_PLACEHOLDER if local_only else content,
+                status,
+                content if local_only else None
+            ))
 
         with closing(self.connect()) as db, db:
             db.execute(
@@ -151,8 +182,8 @@ class ConversationStore:
             )
 
             db.executemany("""
-                INSERT INTO messages(mode, role, content, status)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO messages(mode, role, content, status, local_evidence)
+                VALUES (?, ?, ?, ?, ?)
             """, rows)
 
     def clear(self, mode):

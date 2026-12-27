@@ -92,7 +92,9 @@ def save_traffic_report(operation_id, summary):
     return destination
 
 
-def run_offline_assessment(filename, *, authorized=False):
+def run_offline_assessment(
+    filename, *, authorized=False, expected_sha256=None
+):
     operation_id = str(uuid4())
 
     if authorized is not True:
@@ -118,6 +120,14 @@ def run_offline_assessment(filename, *, authorized=False):
         )
 
         summary = summarize_capture(evidence)
+
+        if (
+            expected_sha256 is not None
+            and summary["capture_sha256"] != expected_sha256
+        ):
+            raise ValueError(
+                "Capture checksum differs from collected evidence"
+            )
 
         metadata = {
             "capture_sha256": summary["capture_sha256"],

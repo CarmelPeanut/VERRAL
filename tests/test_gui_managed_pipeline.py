@@ -66,6 +66,7 @@ class TestGUIManagedPipeline(unittest.TestCase):
             "process_events",
             "_apply_worker_event",
             "execute_agent_action",
+            "execute_operator_scan",
             "close_app"
         ):
 
@@ -384,6 +385,240 @@ class TestGUIManagedPipeline(unittest.TestCase):
             100,
             self.gui.process_events
         )
+
+
+    def test_operator_instruction_generates_report(self):
+        import json
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from tools import report_generator
+
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = (
+            "Scan 127.0.0.1:4343 and generate a report"
+        )
+
+        self.scan_localhost.return_value = [
+            dict(self.findings[0], port=4343)
+        ]
+
+        settings = get_default_settings()
+
+        with TemporaryDirectory() as directory:
+            with (
+                patch(
+                    "config.assessment_context.load_settings",
+                    return_value=settings
+                ),
+                patch(
+                    "config.assessment_context.is_authorized",
+                    return_value=True
+                ),
+                patch.object(
+                    report_generator, "REPORT_DIR", Path(directory)
+                )
+            ):
+                self.save_report.side_effect = report_generator.save_report
+                self.gui.send_message()
+                self.complete()
+
+                self.select_tool.assert_not_called()
+                self.messagebox.askyesno.assert_not_called()
+                self.scan_localhost.assert_called_once()
+                self.analyze_scan.assert_called_once()
+                self.save_report.assert_called_once()
+
+                context = self.scan_localhost.call_args.args[0]
+
+                self.assertEqual(context.target, "127.0.0.1")
+                self.assertEqual(context.targeted_ports, (4343,))
+                self.assertEqual(
+                    context.assessment_mode, "operator_targeted"
+                )
+
+                reports = list(Path(directory).glob("*.json"))
+                self.assertEqual(len(reports), 1)
+
+                report = json.loads(reports[0].read_text())
+
+                self.assertEqual(report["targeted_tcp_ports"], [4343])
+                self.assertEqual(report["findings"][0]["port"], 4343)
+
+                self.assertEqual(
+                    len(list(Path(directory).glob("*.md"))), 1
+                )
+
+        self.assertFalse(self.gui.scanning)
+        self.assertFalse(self.gui.chat_busy)
+        self.assertFalse(self.runtime.lifecycle.busy)
+
+
+    def test_invalid_instruction_never_launches_scan(self):
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = (
+            "scan 127.0.0.1:70000"
+        )
+
+        self.gui.send_message()
+        self.complete()
+
+        self.select_tool.assert_not_called()
+        self.scan_localhost.assert_not_called()
+        self.save_report.assert_not_called()
+
+        self.assertIn(
+            "No assessment started", self.gui.chat_output
+        )
+
+
+    def test_operator_target_mismatch(self):
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = (
+            "scan 192.0.2.10:4343"
+        )
+
+        with (
+            patch(
+                "config.assessment_context.load_settings",
+                return_value=get_default_settings()
+            ),
+            patch(
+                "config.assessment_context.is_authorized",
+                return_value=True
+            )
+        ):
+            self.gui.send_message()
+            self.complete()
+
+        self.select_tool.assert_not_called()
+        self.scan_localhost.assert_not_called()
+        self.save_report.assert_not_called()
+        self.messagebox.showerror.assert_called_once()
+        self.messagebox.askyesno.assert_not_called()
+
+
+    def test_operator_scope_revoked(self):
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = (
+            "scan 127.0.0.1:4343"
+        )
+
+        with (
+            patch(
+                "config.assessment_context.load_settings",
+                return_value=get_default_settings()
+            ),
+            patch(
+                "config.assessment_context.is_authorized",
+                return_value=False
+            )
+        ):
+            self.gui.send_message()
+            self.complete()
+
+        self.scan_localhost.assert_not_called()
+        self.save_report.assert_not_called()
+        self.messagebox.showerror.assert_called_once()
+
+
+    def test_model_cannot_generate_operator_task(self):
+        from agent.operator_tasks import ScanRequest
+
+        self.gui.agent_mode = "Agent"
+        self.select_tool.return_value = ScanRequest(
+            "127.0.0.1", 4343
+        )
+
+        self.gui.send_message()
+        self.complete()
+
+        self.scan_localhost.assert_not_called()
+        self.save_report.assert_not_called()
+
+
+    def test_operator_failure_returns_summary(self):
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = "scan 127.0.0.1:4343"
+
+        self.scan_localhost.side_effect = RuntimeError(
+            "Synthetic scanner failure"
+        )
+
+        with (
+            patch(
+                "config.assessment_context.load_settings",
+                return_value=get_default_settings()
+            ),
+            patch(
+                "config.assessment_context.is_authorized",
+                return_value=True
+            )
+        ):
+            self.gui.send_message()
+            self.complete()
+
+        self.save_report.assert_not_called()
+        self.gui.record_agent_response.assert_called_once()
+
+        summary = self.gui.record_agent_response.call_args.args[0]
+
+        self.assertIn("Assessment failed", summary)
+        self.assertIn("No completed report pair confirmed", summary)
+
+
+    def test_operator_cancellation_returns_summary(self):
+        from tools.scan_cancellation import ScanCancelled
+
+        self.gui.agent_mode = "Agent"
+        self.gui.chat_entry.get.return_value = "scan 127.0.0.1:4343"
+
+        entered = Event()
+
+        def simulated_scan(context, *, cancel_event):
+            entered.set()
+
+            if not cancel_event.wait(3):
+                raise RuntimeError("Cancellation timed out")
+
+            raise ScanCancelled("Cancelled by operator")
+
+        self.scan_localhost.side_effect = simulated_scan
+
+        with (
+            patch(
+                "config.assessment_context.load_settings",
+                return_value=get_default_settings()
+            ),
+            patch(
+                "config.assessment_context.is_authorized",
+                return_value=True
+            )
+        ):
+            self.gui.send_message()
+
+            deadline = monotonic() + 2
+
+            while not entered.is_set() and monotonic() < deadline:
+                self.gui.process_events()
+                sleep(0.01)
+
+            self.assertTrue(entered.is_set())
+            self.assertTrue(app.PentesterGUI.stop_scan(self.gui))
+
+            self.complete()
+
+        self.analyze_scan.assert_not_called()
+        self.save_report.assert_not_called()
+
+        self.gui.record_agent_response.assert_called_once()
+
+        summary = self.gui.record_agent_response.call_args.args[0]
+
+        self.assertIn("Assessment cancelled", summary)
+        self.assertIn("No completed report pair confirmed", summary)
+
+        self.assertFalse(self.gui.scanning)
+        self.assertFalse(self.runtime.lifecycle.busy)
 
 
 if __name__ == "__main__":

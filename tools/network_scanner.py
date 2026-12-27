@@ -24,7 +24,9 @@ def scan_localhost(context=None, *, ports=None, cancel_event=None):
     if type(context) is AssessmentContext:
         assessment_scope_metadata(context)
 
-        if context.assessment_mode == "profile_targeted":
+        if context.assessment_mode in (
+            "profile_targeted", "operator_targeted"
+        ):
             if ports is not None and ports != context.targeted_ports:
                 raise ValueError(
                     "Ports differ from approved assessment context"

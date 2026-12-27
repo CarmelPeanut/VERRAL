@@ -62,7 +62,7 @@ def log_assessment_event(
 
     scope = assessment_scope_metadata(context)
 
-    if scope["assessment_mode"] == "profile_targeted":
+    if scope["assessment_mode"] in ("profile_targeted", "operator_targeted"):
         metadata.update(scope)
 
     event_details = dict(details or {})

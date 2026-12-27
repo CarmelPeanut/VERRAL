@@ -130,7 +130,10 @@ class WorkerLifecycle:
                 "explorer_finished",
                 "purple_finished",
                 "live_finished",
-                "agent_action"
+                "agent_action",
+                "operator_scan_request",
+                "operator_payload_request",
+                "operator_live_capture_request"
             ):
                 return False
 

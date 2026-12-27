@@ -13,7 +13,14 @@ def export_conversation(store, mode, filename):
     if mode not in MODES:
         raise ValueError("Unknown AI workspace")
 
-    messages = store.load(mode)
+    from agent.conversation_store import LOCAL_EVIDENCE_PLACEHOLDER
+
+    messages = [
+        dict(message, content=LOCAL_EVIDENCE_PLACEHOLDER)
+        if message.get("local_only") is True
+        else message
+        for message in store.load(mode)
+    ]
 
     if not messages:
         raise ValueError("No saved conversation to export")

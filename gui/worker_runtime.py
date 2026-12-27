@@ -3,6 +3,11 @@
 from threading import local, Lock, get_ident
 
 from gui.operation_state import Operation
+from agent.operator_tasks import (
+    ScanRequest,
+    PacketPayloadRequest,
+    LiveCaptureRequest
+)
 from gui.worker_lifecycle import WorkerLifecycle
 from gui.worker_dispatcher import WorkerDispatcher
 
@@ -25,17 +30,33 @@ class WorkerEventSink:
         if event in ("finished", "chat_finished", "traffic_finished", "explorer_finished", "purple_finished", "live_finished"):
             return value is None
 
-        if event == "agent_action":
+        if event in (
+            "agent_action",
+            "operator_scan_request",
+            "operator_payload_request",
+            "operator_live_capture_request"
+        ):
+
+            expected_type = {
+                "agent_action": str,
+                "operator_scan_request": ScanRequest,
+                "operator_payload_request": PacketPayloadRequest,
+                "operator_live_capture_request": LiveCaptureRequest
+            }[event]
+
+            valid = (
+                type(value) is expected_type
+                and (event != "agent_action" or bool(value))
+            )
 
             if (
                 self._local.operation is not Operation.SELECTING
-                or type(value) is not str
-                or not value
+                or not valid
                 or self._local.action is not None
             ):
                 raise ValueError("Invalid agent action")
 
-            self._local.action = value
+            self._local.action = (event, value)
             return True
 
         if self._local.action is not None:
@@ -180,7 +201,7 @@ class WorkerRuntime:
                     self._pending_action = None
 
             if action is not None:
-                handler("agent_action", action)
+                handler(*action)
             else:
                 handler(event, value)
 

@@ -1,6 +1,8 @@
 """Recognize explicit commands for existing VERRAL workspaces."""
 
 OPERATOR_COMMANDS = {
+    "correlate selected report and capture": "operator_correlate_evidence",
+    "correlate selected evidence": "operator_correlate_evidence",
     "scan selected target": "operator_scan_selected",
     "scan the selected target": "operator_scan_selected",
     "start security scan": "operator_scan_selected",

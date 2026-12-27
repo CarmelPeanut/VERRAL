@@ -1,5 +1,62 @@
 # VERRAL v1.2.5 — AI-First Workspace
 
+## VERRAL 2.0.0 — Autonomous Purple Team Workspace
+
+VERRAL 2.0.0 focuses on practical operator value through
+conversational execution, coordinated security workflows,
+persistent evidence, and automatic reporting.
+
+### Agent command examples
+
+| Instruction | Result |
+|---|---|
+| `Scan 127.0.0.1:8000 and generate a report` | Targeted Nmap assessment, AI analysis, and JSON/Markdown reports |
+| `Capture UDP traffic on port 8080 for 5 seconds` | Live TShark packet capture |
+| `Capture TCP port 443 for 5 seconds and generate a report` | Capture, offline analysis, and report generation in one workflow |
+| `Analyze selected capture` | Offline Blue Team analysis and JSON report |
+| `Explore selected capture` | Packet-level investigation |
+| `Show payload of packet 1` | Local hexadecimal and ASCII payload inspection |
+| `Correlate selected report and capture` | Purple Team evidence correlation and report |
+| `Show agent commands` | Available conversational commands |
+
+### What's new
+
+- Structured conversational assessment and capture requests.
+- Automatic report generation and return to VERRAL Workspace.
+- Coordinated capture-to-analysis execution.
+- Persistent local packet payload evidence in Agent conversations.
+- Raw local evidence excluded from automatic AI requests and
+  ordinary conversation exports.
+- Evidence checksum verification across investigation stages.
+- Preservation of selected capture endpoints and correlation files
+  across navigation within the application session.
+- Existing Chat, Agent, Tutor, and manual team workflows retained.
+- No additional Python dependencies.
+
+VERRAL uses supported conversational commands rather than
+unrestricted shell execution. Assessments use the configured
+authorized target. Live capture uses an authorized endpoint
+selected in Blue Team. Purple Team correlation requires a selected
+Nmap report and packet capture.
+
+AI assessments remain unverified interpretations of evidence.
+Metadata correlation by itself does not confirm vulnerabilities.
+
+### Development verification
+
+- 2,012 unit tests passed.
+- 34 additional standalone regression checks passed.
+- Real localhost Nmap and Ollama assessment verified.
+- Real TShark capture, analysis, and reporting verified.
+- Persistent raw evidence and graphical workflows verified.
+- Previous release and private configuration integrity verified.
+
+These development results are not claims of complete Nmap or
+Wireshark feature parity.
+
+**Created by Chris Connell.**
+
+
 **Verifiable Evidence Review, Reporting and Audit Logs**
 
 *The AI isn't just another feature anymore. It has officially moved into the front office.*

@@ -1,5 +1,6 @@
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from ipaddress import IPv4Address
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -35,6 +36,23 @@ def assessment_scope_metadata(context):
             raise ValueError("Unexpected general assessment metadata")
 
         return {"assessment_mode": "general"}
+
+    if context.assessment_mode == "operator_targeted":
+        ports = context.targeted_ports
+
+        if (
+            context.profile_name is not None
+            or type(ports) is not tuple
+            or len(ports) != 1
+            or type(ports[0]) is not int
+            or not 1 <= ports[0] <= 65535
+        ):
+            raise ValueError("Invalid operator assessment scope")
+
+        return {
+            "assessment_mode": "operator_targeted",
+            "targeted_tcp_ports": list(ports)
+        }
 
     if context.assessment_mode != "profile_targeted":
         raise ValueError("Invalid assessment mode")
@@ -115,3 +133,29 @@ def create_assessment_context(settings=None, *, mode="general"):
             timezone.utc
         ).isoformat()
     )
+
+
+def create_operator_assessment_context(target, port, settings=None):
+    """Create an assessment for an explicit operator request."""
+
+    if type(target) is not str or str(IPv4Address(target)) != target:
+        raise ValueError("Invalid IPv4 target")
+
+    if type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("Invalid TCP port")
+
+    context = create_assessment_context(settings)
+
+    if context.target != target:
+        raise PermissionError(
+            "Requested target differs from the configured assessment target"
+        )
+
+    context = replace(
+        context,
+        assessment_mode="operator_targeted",
+        targeted_ports=(port,)
+    )
+
+    assessment_scope_metadata(context)
+    return context

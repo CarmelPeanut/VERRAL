@@ -84,6 +84,18 @@ def save_report(findings, analysis, context=None):
                 f"Scope: {scan_scope}\n\n"
             )
 
+        elif context.assessment_mode == "operator_targeted":
+            ports = ", ".join(
+                str(port) for port in context.targeted_ports
+            )
+
+            scan_scope = f"Targeted TCP ports: {ports}"
+
+            scope_description = (
+                "Assessment mode: Operator-targeted\n\n"
+                f"Scope: {scan_scope}\n\n"
+            )
+
     if not isinstance(findings, list):
         raise ValueError("Findings must be a list")
 
@@ -95,7 +107,7 @@ def save_report(findings, analysis, context=None):
         if finding.get("target") != target:
             raise ValueError("Finding target mismatch")
 
-        if scope_metadata["assessment_mode"] == "profile_targeted":
+        if scope_metadata["assessment_mode"] in ("profile_targeted", "operator_targeted"):
             if (
                 finding.get("protocol") != "tcp"
                 or type(finding.get("port")) is not int
@@ -132,7 +144,7 @@ def save_report(findings, analysis, context=None):
         "analysis_verified": False
     }
 
-    if scope_metadata["assessment_mode"] == "profile_targeted":
+    if scope_metadata["assessment_mode"] in ("profile_targeted", "operator_targeted"):
         report.update(scope_metadata)
 
     json_file.write_text(
