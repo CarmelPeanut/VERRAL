@@ -1,3 +1,110 @@
+# VERRAL v2.0.0 — Autonomous Purple Team Workspace
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*It started with a port scanner. Apparently, that wasn't enough.*
+
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Verification](https://img.shields.io/badge/verification%20checks-2046%20passed-brightgreen)
+![Failures](https://img.shields.io/badge/regression%20failures-0-brightgreen)
+![License](https://img.shields.io/badge/license-GPL--3.0-green)
+![Release](https://img.shields.io/badge/release-published-brightgreen)
+![AI](https://img.shields.io/badge/AI-Local%20First-purple)
+
+**Creator:** Chris Connell  
+**Current public release:** v2.0.0  
+**Release date:** December 27, 2026  
+**Release status:** Officially published
+
+[Download VERRAL v2.0.0](https://github.com/CarmelPeanut/VERRAL/releases/tag/v2.0.0)
+
+## Welcome to VERRAL 2.0
+
+VERRAL has officially entered its second generation as an AI-first cybersecurity investigation framework.
+
+Version 2.0.0 introduces the Autonomous Purple Team Workspace, bringing conversational investigation, cybersecurity tools, persistent evidence, structured reporting, and supervised AI-assisted operations together within a unified investigative environment.
+
+The framework has evolved beyond simply interpreting network observations. It now provides a more connected environment for conducting investigations, examining evidence, and coordinating authorized cybersecurity operations.
+
+**Less clicking. More thinking. Better investigating.**
+
+## What's New in Version 2.0.0?
+
+### Conversational Investigation
+
+- Expanded natural-language investigative workflows.
+- Operator-directed network assessment requests.
+- Integrated network traffic capture workflows.
+- Conversational access to assessment reporting.
+- Improved Agent command interpretation.
+- Structured operator task and result management.
+- Continued availability of manual investigative tools.
+
+### Evidence Intelligence
+
+- Authorized packet payload inspection.
+- Persistent investigative evidence.
+- Expanded Purple Team evidence correlation.
+- Improved integration between reconnaissance and defensive observations.
+- Structured investigative result management.
+- Improved continuity between investigation, analysis, and reporting.
+
+### AI-Assisted Investigative Coordination
+
+- Expanded Agent workspace capabilities.
+- Independent persistent Chat, Agent, and Tutor memories.
+- Real-time AI response streaming.
+- Selectable compatible AI models.
+- Configurable hardware performance profiles.
+- Model-independent conversation memory.
+- Local-first AI processing.
+- Operator oversight and authorized execution boundaries.
+
+Autonomous investigative assistance does not imply unrestricted terminal access or unsupervised execution outside an authorized scope.
+
+*Intelligent enough to assist. Disciplined enough to stay accountable.*
+
+## The VERRAL Workspace
+
+| Component | Primary function |
+| --- | --- |
+| Red Team | Authorized reconnaissance and security assessment |
+| Blue Team | Network observation and defensive investigation |
+| Purple Team | Cross-tool evidence correlation and investigative synthesis |
+| Chat | Technical research and analytical discussion |
+| Agent | Supervised AI-assisted investigative coordination |
+| Tutor | Cybersecurity education and guided learning |
+
+VERRAL brings complementary investigative disciplines together rather than treating them as disconnected applications.
+
+## Official Release Verification
+
+| Verification category | Result |
+| --- | ---: |
+| Development unit tests | 2,012 passed |
+| Additional activity reader checks | 12 passed |
+| Additional activity statistics checks | 22 passed |
+| **Total reported verification checks** | **2,046 passed** |
+| Test modules | 139 |
+| Final regression failures | 0 |
+| Unit test execution time | 14.304 seconds |
+| Configuration preservation | PASS |
+| Previous release integrity | PASS |
+| Distribution integrity | PASS |
+| Clean public installation | PASS |
+| Remote GitHub commit verification | PASS |
+| Remote GitHub tag verification | PASS |
+| Official release publication | PASS |
+
+**Release commit:** `256ec5d`
+
+**Release tag:** `v2.0.0`
+
+*Over 2,000 verification checks. Apparently, "trust me, it works" wasn't sufficient documentation.*
+
+
+
+
 # VERRAL v1.2.5 — AI-First Workspace
 
 ## VERRAL 2.0.0 — Autonomous Purple Team Workspace
