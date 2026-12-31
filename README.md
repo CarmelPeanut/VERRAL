@@ -1,3 +1,175 @@
+# VERRAL v2.0.0 — Phoronix Performance Benchmark
+
+**Verifiable Evidence Review, Reporting and Audit Logs**
+
+*Apparently, passing thousands of regression tests wasn't enough. So we put a stopwatch on it.*
+
+![Version](https://img.shields.io/badge/version-2.0.0-blue)
+![Benchmark](https://img.shields.io/badge/benchmark-Phoronix-orange)
+![Processing Time](https://img.shields.io/badge/processing-97.67ms-brightgreen)
+![Throughput](https://img.shields.io/badge/throughput-51%2C192%20records%2Fs-brightgreen)
+![Regression](https://img.shields.io/badge/regression-505%2F505-brightgreen)
+![Integrity](https://img.shields.io/badge/integrity-194%2F194-brightgreen)
+
+**Creator and Developer:** Chris Connell  
+**Current public release:** v2.0.0  
+**Benchmark conducted:** December 27, 2026  
+**Documentation updated:** December 30, 2026
+
+[Download VERRAL v2.0.0 — Autonomous Purple Team Workspace](https://github.com/CarmelPeanut/VERRAL/releases/tag/v2.0.0)
+
+## Phoronix Test Suite Benchmark Results
+
+VERRAL v2.0.0 has successfully completed an experimental performance evaluation using Phoronix Test Suite 10.8.4 and a custom benchmark profile designed to evaluate offline packet metadata processing, traffic summarization, and evidence correlation.
+
+The benchmark establishes a measurable performance baseline for future development, optimization, and comparative evaluation.
+
+| Performance metric | Result |
+| --- | ---: |
+| Average processing time | 97.67 ms |
+| Median processing time | 98.79 ms |
+| Fastest trial | 94.03 ms |
+| Slowest trial | 101.06 ms |
+| Estimated processing throughput | 51,192 records/sec |
+| Phoronix-reported deviation | 2.63% |
+| Benchmark trials | 7 |
+| Measured iterations | 280 |
+| Records processed per iteration | 5,000 |
+| Total synthetic record instances processed | 1,400,000 |
+| Public distribution regression tests | 505/505 passed |
+| Source integrity checks | 194/194 passed |
+
+**Over 1.4 million synthetic record instances processed. Because evidence shouldn't have to wait for your coffee to finish brewing.**
+
+## Benchmark Trial Results
+
+| Trial | Average processing time |
+| --- | ---: |
+| 1 | 94.62 ms |
+| 2 | 101.06 ms |
+| 3 | 98.96 ms |
+| 4 | 99.20 ms |
+| 5 | 98.79 ms |
+| 6 | 94.03 ms |
+| 7 | 97.05 ms |
+| **Overall average** | **97.67 ms** |
+
+Each trial consisted of 40 measured iterations following a warm-up iteration.
+
+Lower processing times represent better performance for this particular workload.
+
+## Benchmark Methodology
+
+The experimental benchmark evaluates three complementary VERRAL components:
+
+- Packet metadata parsing.
+- Network traffic summarization.
+- Purple Team evidence correlation.
+
+Each iteration processes 5,000 synthetic packet metadata records and performs correctness assertions to verify that the resulting evidence is interpreted as expected.
+
+The benchmark also verifies that synthetic observations are not incorrectly represented as confirmed vulnerabilities.
+
+Performance without correctness is just a faster way of being wrong.
+
+## Benchmark Environment
+
+| Component | Configuration |
+| --- | --- |
+| Benchmark framework | Phoronix Test Suite 10.8.4 |
+| Custom test profile | local/verral-evidence-1.0.0 |
+| Operating system | Debian GNU/Linux 13 |
+| Processor reported by test suite | AMD EPYC 9V74 |
+| Environment | Linux container |
+| Available memory reported | 10 GB |
+| Python version | 3.13.5 |
+| CPU affinity | One available logical CPU |
+
+The benchmark was executed in a separate testing environment from VERRAL's ordinary consumer laptop development environment.
+
+Container-reported hardware information may not represent the complete physical host configuration.
+
+## Verification and Integrity
+
+VERRAL's benchmark evaluation was accompanied by verification of the public software distribution.
+
+- 505/505 public regression tests passed.
+- 194/194 source integrity checks passed.
+- SHA-256 source verification performed.
+- Benchmark correctness assertions passed.
+- Original Phoronix result data preserved.
+- Custom benchmark profile and workload preserved.
+- Raw trial output and verification logs preserved.
+
+These results complement the 2,046 reported development verification checks completed during the original Version 2.0.0 release process.
+
+Development regression tests, public distribution tests, integrity checks, and performance measurements represent separate verification scopes.
+
+**Confidence is good. Confidence with reproducible evidence is better.**
+
+## Benchmark Scope and Limitations
+
+This evaluation was performed using a locally authored, experimental Phoronix Test Suite profile.
+
+The results:
+
+- Establish a baseline for VERRAL's synthetic offline evidence-processing workload.
+- Do not measure physical network capture throughput.
+- Do not measure live Nmap or TShark execution.
+- Do not measure Ollama or language model inference performance.
+- Do not establish comparative superiority over other cybersecurity applications.
+- Do not represent official Phoronix certification or independent external validation.
+
+The benchmark results were not uploaded to OpenBenchmarking.org.
+
+The original benchmark materials have been preserved for reproducibility and future evaluation.
+
+## Future Performance Evaluation
+
+VERRAL's continued development will incorporate measurable evaluation across:
+
+- Network evidence processing.
+- AI interpretation accuracy.
+- Investigative workflow efficiency.
+- Evidence correlation accuracy.
+- CPU and memory utilization.
+- Graphical interface responsiveness.
+- Defensive investigation capabilities.
+- Model and hardware compatibility.
+- Comparative cybersecurity application performance.
+
+An independent evaluation framework, provisionally named VERRAL-EVAL, is also planned as a separate project.
+
+Its objective will be to provide reproducible, application-independent evaluation methodologies for AI-assisted cybersecurity frameworks through standardized workloads, transparent scoring, documented testing conditions, and comparable results.
+
+The objective is not to manufacture favorable rankings.
+
+It is to establish meaningful evidence of performance, including identifying where improvements are needed.
+
+## The Bigger Picture
+
+VERRAL remains committed to developing powerful, accessible, transparent, and reliable cybersecurity software that benefits others.
+
+The project continues to prioritize education alongside automation, evidence alongside interpretation, and accountability alongside intelligent investigative assistance.
+
+The capabilities grow. The principles remain.
+
+---
+
+**VERRAL — Created and directed by Chris Connell**
+
+*Made to investigate. Built to teach. Designed to evolve.*
+
+**Version 2.0.0 — Now with receipts, timestamps, and a stopwatch.**
+
+---
+
+## Previous Release Documentation and Development History
+
+The following documentation preserves VERRAL's previous releases, development milestones, strategic roadmaps, and verification history.
+
+---
+
 # VERRAL v2.0.0 — Autonomous Purple Team Workspace
 
 **Verifiable Evidence Review, Reporting and Audit Logs**
